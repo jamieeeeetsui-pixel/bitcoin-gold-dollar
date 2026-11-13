@@ -7,7 +7,7 @@
 rm(list = ls());                 # refresh memory
 
 ## packages used anywhere in the project
-needed  = c("jsonlite");
+needed  = c("jsonlite", "rugarch", "numDeriv");
 missing = needed[!sapply(needed, requireNamespace, quietly = TRUE)];
 if (length(missing) > 0) install.packages(missing, repos = "https://cloud.r-project.org");
 
@@ -18,5 +18,9 @@ redownload = FALSE;
 if (redownload || !file.exists("data/raw/btc.csv")) source("code/01_download_data.R");
 source("code/02_clean_data.R");
 source("code/03_descriptive_stats.R");
+source("code/04_correlations.R");
+source("code/05_garch.R");
+source("code/06_figures.R");
+source("code/07_dyhrberg_garch.R");   # about 3 minutes (12 optimiser starts)
 
 writeLines(capture.output(sessionInfo()), "output/sessionInfo.txt");
