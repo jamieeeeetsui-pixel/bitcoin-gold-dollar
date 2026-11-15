@@ -95,8 +95,9 @@ fits = suppressWarnings(lapply(starts, fit_from));
 lls  = -sapply(fits, `[[`, "value");
 opt  = fits[[which.max(lls)]];
 th   = opt$par;
-cat(sprintf("Table 2: log-likelihood over 12 starts, best %.2f; %d starts within 1 point of it\n",
-            max(lls), sum(lls > max(lls) - 1)));
+cat(sprintf("Table 2: log-likelihood over 12 starts, best %.2f (start %d; 1 = OLS-based, 2 = published estimates); %d starts within 1 point of it\n",
+            max(lls), which.max(lls), sum(lls > max(lls) - 1)));
+cat("log-likelihood by start:", sprintf("%.2f", lls), "\n");
 ## how different are the near-optimal solutions? (evidence of a flat likelihood)
 near = sapply(fits[lls > max(lls) - 1], `[[`, "par")[k + 1:(kx + 1), , drop = FALSE];
 rownames(near) = c("Var: constant", paste("Var:", xlab));
@@ -130,7 +131,10 @@ print(t2);
 ##==============================================================================
 ## 2. Table 3: EGARCH(1,1)-X, two-step
 ##==============================================================================
-## step 1: OLS mean equation (Eq. 3)
+## step 1: OLS mean equation (Eq. 3). Only one lag of y here, so the sample
+## starts one day earlier than in Table 2 (1767 observations, as in the paper)
+t_ = 2:n;
+Y  = y[t_];  Y1 = y[t_ - 1];  XL = X[t_, ];
 m1 = lm(Y ~ XL + Y1);
 e1 = resid(m1);
 sm = summary(m1)$coefficients;

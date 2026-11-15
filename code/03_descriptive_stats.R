@@ -27,8 +27,12 @@ assets = c("btc", "usdeur", "usdgbp", "usdindex", "ftse", "msci", "gold_fut");
 
 ##------------------------------------------------------------------------------
 ## adf_stat(): Dickey-Fuller t-statistic from diff(y) on a constant and the
-## lagged level, no augmentation lags (the default of Stata's dfuller, which
-## the paper appears to use). 5% critical value about -2.86.
+## lagged level, no augmentation lags (the default of Stata's dfuller).
+## 5% critical value about -2.86. The paper does not report its ADF lag
+## length or deterministic terms, and they seem to differ across variables:
+## its FTSE value (-3.59) is matched exactly only with a trend, its Bitcoin
+## return value (-15.04) only with several lags. The unit-root conclusions
+## (levels I(1), returns I(0)) do not depend on this choice.
 ##------------------------------------------------------------------------------
 adf_stat = function(y){
   dy   = diff(y);

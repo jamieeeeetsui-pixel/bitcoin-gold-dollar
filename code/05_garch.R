@@ -12,7 +12,9 @@
 ## All results below are converted to the Stata form so that they can be
 ## compared with the paper directly; the t-statistic of alpha_Stata uses
 ## Var(a) + Var(g) + 2 Cov(a, g). Persistence alpha + beta + gamma/2 is the
-## same in both forms. Standard errors are OPG, as in Stata's arch.
+## same in both forms. Standard errors are OPG, as in Stata's arch; the QML
+## robust t-statistic of gamma is reported as a robustness check. As in Stata,
+## the stationarity constraint is not imposed.
 ##
 ##   output/tables/table6_gjr_<period>.csv : Table 6, no regressor
 ##   output/tables/table7_gjrx_<period>.csv: Table 7, USD index in the mean
@@ -58,7 +60,10 @@ fit_gjr = function(r, x = NULL){
                           external.regressors = if (is.null(x)) NULL else matrix(x)),
     variance.model = list(model = "gjrGARCH", garchOrder = c(1, 1)),
     distribution.model = "norm");
-  fit = ugarchfit(spec, r, solver = "hybrid");
+  ## stationarity = 0: rugarch by default constrains alpha + beta + gamma/2 < 1
+  ## during estimation. Stata does not, and the paper's point (iv) is exactly
+  ## that Bitcoin's persistence exceeds 1, so the constraint must be off.
+  fit = ugarchfit(spec, r, solver = "hybrid", fit.control = list(stationarity = 0));
   if (fit@fit$convergence != 0) warning("no convergence");
 
   b = coef(fit);
@@ -88,8 +93,11 @@ fit_gjr = function(r, x = NULL){
   tst = c(tst, alpha_s / se_as, -b[["gamma1"]] / se[["gamma1"]],
           b[["beta1"]] / se[["beta1"]], b[["omega"]] / se[["omega"]]);
   pers = b[["alpha1"]] + b[["beta1"]] + b[["gamma1"]] / 2;
+  ## robustness: QML (Bollerslev-Wooldridge) t-statistic of gamma, valid
+  ## under the fat tails of the returns, where OPG is too optimistic
+  t_gam_rob = -fit@fit$robust.matcoef["gamma1", 3];
   list(est = est, t = tst, persistence = pers, n = length(r) - 1,
-       loglik = likelihood(fit));
+       loglik = likelihood(fit), t_gam_rob = t_gam_rob);
 }
 
 ##------------------------------------------------------------------------------
@@ -101,7 +109,8 @@ format_col = function(f){
   out = as.vector(rbind(paste0(formatC(f$est, digits = 3, format = "fg", flag = "#"), st),
                         sprintf("(%.2f)", f$t)));
   names(out) = as.vector(rbind(names(f$est), ""));
-  c(out, "alpha+beta+gamma/2" = sprintf("%.3f", f$persistence),
+  c(out, "gamma, QML robust t" = sprintf("(%.2f)", f$t_gam_rob),
+    "alpha+beta+gamma/2" = sprintf("%.3f", f$persistence),
     Observations = f$n);
 }
 

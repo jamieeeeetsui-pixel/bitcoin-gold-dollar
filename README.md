@@ -52,15 +52,19 @@ ETFs began trading). Tables 1-3 use Dyhrberg's sample, 2010-07-19 to
 |---|---|---|
 | Table 1, mean Bitcoin price | 170.31 | 169.99 |
 | Table 5, daily corr. of Bitcoin with MSCI / gold / USD-EUR | 0.016 / 0.005 / 0.031, all n.s. | 0.025 / 0.008 / -0.002, all n.s. |
-| Table 6, Bitcoin GJR: alpha, gamma, beta | 0.222, **0.080**\*\*\*, 0.759 | 0.202, **0.036**\*\*\*, 0.779 |
+| Table 6, Bitcoin GJR: alpha, gamma, beta | 0.222, **0.080**\*\*\*, 0.759 | 0.225, **0.040**\*\*, 0.775 |
+| Table 6, Bitcoin persistence alpha+beta+gamma/2 | 1.021 (> 1) | 1.020 (> 1) |
 | Table 6, FTSE / MSCI gamma | -0.222\*\*\* / -0.175\*\*\* | -0.212\*\*\* / -0.170\*\*\* |
-| Table 7, USD index coefficient for Bitcoin | 0.031 (n.s.) | 0.012 (n.s.) |
+| Table 7, USD index coefficient for Bitcoin | 0.031 (n.s.) | 0.001 (n.s.) |
 | Table 7, USD index coefficient for gold future | -1.468\*\*\* | -1.40\*\*\* |
-| Table 3 (EGARCH-X), size effect gamma / persistence delta | 0.494 / 0.877 | 0.428 / 0.882 |
+| Table 3 (EGARCH-X), size effect gamma / persistence delta | 0.494 / 0.877 | 0.433 / 0.881 |
 
 The main conclusions replicate: Bitcoin is uncorrelated with gold, the dollar
-and stocks; its volatility responds more to positive than to negative shocks
-(gamma > 0, opposite to stocks); and it does not move with the dollar.
+and stocks; its volatility is the most persistent (alpha+beta+gamma/2 > 1);
+its volatility asymmetry has the opposite sign to stocks (gamma > 0); and it
+does not move with the dollar. One caveat: Bitcoin's gamma is significant with
+the paper's OPG standard errors but not with QML robust ones (t = 0.69),
+whereas the stock-market gammas are significant under both.
 
 ### Extension (after the paper)
 
@@ -68,14 +72,23 @@ and stocks; its volatility responds more to positive than to negative shocks
 |---|---|---|---|
 | Daily corr. Bitcoin-MSCI World | 0.025 | 0.299\*\*\* | 0.356\*\*\* |
 | Daily corr. Bitcoin-USD index | 0.008 | -0.149\*\*\* | -0.124\*\*\* |
-| Bitcoin GJR gamma | 0.036\*\*\* | **-0.064**\*\*\* | **-0.084**\*\*\* |
-| Bitcoin persistence alpha+beta+gamma/2 | 0.999 | 0.965 | 0.931 |
-| Table 7, USD index coefficient for Bitcoin | 0.012 | -1.92\*\*\* | -1.13\*\*\* |
+| Bitcoin GJR gamma (OPG) | 0.040\*\* | **-0.064**\*\*\* | **-0.084**\*\*\* |
+| Bitcoin GJR gamma, QML robust t | 0.69 | -1.31 | -1.66 |
+| Bitcoin persistence alpha+beta+gamma/2 | 1.020 | 0.965 | 0.931 |
+| Table 7, USD index coefficient for Bitcoin | 0.001 | -1.92\*\*\* | -1.13\*\*\* |
 
 After 2017 Bitcoin looks like an ordinary risk asset: it co-moves with global
-stocks, falls when the dollar rises, and its volatility asymmetry has flipped
-to the equity-like sign (bad news raises volatility more). See
-`output/figures/fig3_rolling_corr.png`; the break is sharpest in March 2020.
+stocks (significant at daily and weekly frequency) and falls when the dollar
+rises. Its volatility is no longer explosive (persistence < 1), and the point
+estimate of gamma has turned to the equity-like negative sign (bad news raises
+volatility more), although that sign change is not significant with robust
+standard errors. See `output/figures/fig3_rolling_corr.png`; the break is
+sharpest in March 2020.
+
+Caveats: the sub-periods start at the end of the paper's sample (July 2017),
+not at the futures launch (December 2017); differences between periods are
+not formally tested for a structural break; and the post-ETF sample has only
+615 weekdays, so its GARCH estimates are imprecise.
 
 ### Notes on the replication
 
@@ -83,6 +96,12 @@ to the equity-like sign (bad news raises volatility more). See
   shocks, rugarch's by negative ones. Estimates are converted
   (gamma_Stata = -gamma_R, alpha_Stata = alpha_R + gamma_R); without this the
   sign of the key Bitcoin result would be reversed.
+- **Stationarity constraint.** rugarch by default forces
+  alpha+beta+gamma/2 < 1 during estimation; Stata does not. With the default
+  the Bitcoin persistence sticks at the bound (0.999) and the paper's finding
+  that it exceeds 1 disappears. The constraint is switched off
+  (`fit.control = list(stationarity = 0)`), which gives 1.020 vs 1.021 in the
+  paper.
 - **Standard errors.** Stata's `arch` reports OPG (BHHH) standard errors by
   default. rugarch's Hessian-based ones give much smaller t-statistics for
   Bitcoin (beta: 43 vs 143; gamma becomes insignificant) and fail (NaN) when
@@ -96,6 +115,29 @@ to the equity-like sign (bad news raises volatility more). See
   starts end within one log-likelihood point of each other with variance
   constants between -0.6 and -3.3 (`table2_flat_likelihood.csv`). This backs
   the paper's criticism of that specification.
+- Of the 12 starts in Table 2 the best is a random one, not the start at the
+  published estimates, so the result is not steered towards the paper.
+- **Robust standard errors.** Returns are fat-tailed (Bitcoin kurtosis 21), for
+  which OPG standard errors are too small. Tables 6 and 7 also report the QML
+  (Bollerslev-Wooldridge) robust t of gamma. Bitcoin's gamma is not robustly
+  significant in any period; the stock-index gammas are.
+- **ADF tests.** The paper does not report its lag length or deterministic
+  terms, and they seem to differ across variables (its FTSE statistic, -3.59,
+  is matched exactly only with a trend; its Bitcoin-return statistic, -15.04,
+  only with several lags). Table 1 uses no lags and no trend; the conclusion
+  (levels I(1), returns I(0)) is the same either way.
+- **Fed funds in Table 4.** The paper reports it in unexplained units (mean
+  0.0005); it is kept in percent here. It is not used in any model of the
+  extended sample.
+- **Holidays.** Carrying prices forward gives zero returns on 4-5% of weekdays
+  for the non-Bitcoin assets. This follows the paper (it reproduces the
+  paper's 1824 observations) but slightly lowers their volatility and
+  correlations.
+- **Data checks.** Bitcoin from Coin Metrics is the end-of-day (00:00 UTC next
+  day) reference rate, so day-t returns line up with day-t closes of the US
+  markets. The largest post-2017 moves were checked against known events (March
+  2020, April 2025 tariffs, the gold crash of 30 January 2026: -11.4%, too large
+  to be a futures roll).
 - Gold spot is unavailable, so Tables 2 and 3 contain gold futures only.
 
 ## Data
