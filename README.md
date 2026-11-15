@@ -13,6 +13,11 @@ dollar and stocks, and has its own volatility dynamics) still holds after
 2017, when Bitcoin futures (Dec 2017) and US spot Bitcoin ETFs (Jan 2024) brought
 institutional investors into the market.
 
+## Slides
+
+The 10-minute presentation of the paper, the replication and the extension:
+[`slides/replication_slides.pdf`](slides/replication_slides.pdf) (12 slides).
+
 ## How to run
 
 Requires R (tested with R 4.6.1) and the packages `jsonlite`, `rugarch` and
@@ -179,5 +184,6 @@ code/          R scripts, run through 00_main.R
 data/raw/      downloaded series, one CSV per variable (date, value)
 data/clean/    merged daily panel
 output/tables/ tables as CSV
-output/figures/
+output/figures/ figures as PNG
+slides/        presentation (PDF)
 ```
