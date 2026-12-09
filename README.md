@@ -26,7 +26,7 @@ replication and the extension is
 Requires R (tested with R 4.6.1) and the packages `jsonlite`, `rugarch`,
 `numDeriv`, `sandwich` and `strucchange`, which `00_main.R` installs if they
 are missing. A full run takes about 7 minutes, most of it in
-`07_dyhrberg_garch.R` and `08_structural_breaks.R` (about 3.5 minutes).
+`07_dyhrberg_garch.R` and `08_structural_breaks.R` (about 3-4 minutes each).
 
 ```r
 setwd("path/to/bitcoin-gold-dollar")   # repository root
@@ -41,11 +41,11 @@ source("code/00_main.R")
 |---|---|---|
 | `code/01_download_data.R` | downloads the raw series | `data/raw/*.csv` |
 | `code/02_clean_data.R` | merges them on a 7-day calendar | `data/clean/panel_daily.csv` |
-| `code/03_descriptive_stats.R` | Tables 1 and 4: summary statistics | `output/tables/table1_*.csv`, `table4_*.csv` |
+| `code/03_descriptive_stats.R` | Tables 1 and 4: summary statistics; Bitcoin correlations by period | `output/tables/table1_*.csv`, `table4_*.csv`, `corr_btc_by_period.csv` |
 | `code/04_correlations.R` | Table 5: daily and weekly return correlations, by period | `output/tables/table5_*.csv` |
 | `code/05_garch.R` | Tables 6 and 7: AR(1)-GJR-GARCH(1,1) per asset, by period | `output/tables/table6_*.csv`, `table7_*.csv`, `gjr_btc_by_period.csv`, `gjr_btc_vendor_check.csv` |
-| `code/06_figures.R` | Figs. 1 and 2, full-sample prices, rolling correlations | `output/figures/*.png` |
-| `code/07_dyhrberg_garch.R` | Tables 2 and 3: Dyhrberg's (2016) GARCH-X and EGARCH-X | `output/tables/table2_*.csv`, `table3_*.csv` |
+| `code/06_figures.R` | Figs. 1 and 2, full-sample prices, rolling correlations | `output/figures/fig1_*.png`, `fig2_*.png`, `fig3_*.png`, `output/tables/rolling_corr_btc.csv` |
+| `code/07_dyhrberg_garch.R` | Tables 2 and 3: Dyhrberg's (2016) GARCH-X and EGARCH-X | `output/tables/table2_*.csv`, `table3_*.csv` (paper columns as printed, without stars) |
 | `code/08_structural_breaks.R` | Break tests: event-date regressions with HAC Wald tests, the same regression with a 2020 break added (four periods), sup-Wald (plus slopes-only and 12-Mar-2020-dummy checks) and Bai-Perron, GJR-GARCH by event period | `output/tables/table8_*.csv`, `table9_*.csv`, `table10_*.csv`, `output/figures/fig4_supwald.png` |
 
 Periods used throughout: `paper_ext` = 2010-07-19 to 2017-07-14 (the paper's
@@ -137,7 +137,7 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
 
 - HAC sup-Wald (Andrews 1993, 15% trimming, Hansen 1997 p-values): full daily
   sample 26.87 (p = 0.0006), largest for a new regime from 2017-12-18; but
-  the statistic is between 20.7 and 26.9 for every date up to 2020-03-09, so
+  the statistic is between 20.7 and 26.9 for every date from 2017-12-18 to 2020-03-09, so
   the break date is not well identified. Weekly: maximum at 2020-03-18.
 - From the futures launch on: sup-Wald rejects (daily p = 0.002, weekly
   p = 0.021) with the maximum in 2020 (13 Nov daily, 1 Apr weekly); the Wald
@@ -152,7 +152,7 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
   (11 Dec 2017: 26.59 to 25.05) but raises those after it (13 Mar 2020: 8.88
   to 22.09): when the crash return sits in the old regime it hides the 2020
   break. Weekly, every version peaks in Mar-Apr 2020. From the futures launch
-  every version rejects (p 0.001-0.029) with the maximum in 2020, and none
+  every version rejects (p <0.001 to 0.029) with the maximum in 2020, and none
   rejects at the ETF date. On the full weekly sample the standard test rejects
   at the ETF date (10.53, p = 0.032), but with slopes only it does not
   (5.95, p = 0.114).
@@ -175,10 +175,10 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
   the slopes-only test with the crash dummy): 0.157 / <0.001 / 0.431 daily,
   0.679 / 0.037 / 0.947 weekly; daily MSCI slope 0.666 (t = 2.78) before and
   1.458 after the June break (p = 0.008). Without the crash dummy the results
-  are close to the main specification. The 2020 rejection in the main
-  specification comes mostly from the gold slope falling back (daily p =
-  0.048, weekly p = 0.026); the daily MSCI slope rises (p = 0.071), the weekly
-  one hardly moves (1.442 to 1.511). The weekly MSCI slope rises instead at the
+  are close to the main specification. In the main specification the 2020
+  rejection comes, with weekly data, mainly from the gold slope falling back
+  (p = 0.026; MSCI 1.442 to 1.511, p = 0.917); with daily data gold and stocks
+  contribute about equally (gold -0.668, p = 0.048; MSCI +0.698, p = 0.071). The weekly MSCI slope rises instead at the
   futures launch (0.783 to 1.442, p = 0.419). The weekly dollar slope is 4.171
   (t = 2.35) in Dec 2017 - Mar 2020, the only significant dollar slope.
 - Moments by period (`table8_period_moments.csv`): weekday correlation with
@@ -186,7 +186,7 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
   across the ETF date with three periods); Bitcoin daily SD 4.40 to 2.98 and
   MSCI SD 1.08 to 0.86 across the ETF date. Excluding the 12 Mar 2020 crash
   return, 2020-2023 has correlation 0.362 daily / 0.426 weekly (post-ETF 0.356
-  / 0.453), Bitcoin SD 3.99 and MSCI SD 1.15 (with it: 0.423 / 0.493, 4.26 and
+  / 0.453), Bitcoin SD 3.99 and MSCI SD 1.15 (with it: 0.423 / 0.493, 4.25 and
   1.20).
 - Bitcoin GJR-GARCH by event period (2700 / 2221 / 862 obs.): QML robust Wald
   test of equal (alpha, gamma, beta) rejects between pre-futures and
@@ -200,15 +200,17 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
 Interpretation: Bitcoin's correlation with world stocks rose from 0.025
 (2010-2017) to 0.299, so it is no longer a hedge for stocks. Its daily stock
 beta is about 1.2 since March 2020 (0.53, t = 1.50, from Dec 2017 to Mar 2020).
-The stock exposure rose between 2017 and 2020, but its timing cannot be pinned
-down: daily data put most of the rise in 2020, weekly data at the futures
+The stock exposure rose between 2017 and 2020, but it cannot be dated
+precisely: daily data put most of the rise in 2020, weekly data at the futures
 launch, and neither change is significant on its own in the main four-period
-specification; a gradual rise fits as well. The sup-Wald tests, which are valid
-tests, locate a break in 2020. With a 2020 break added the slopes do not change
+specification; a gradual rise fits as well. The standard daily sup-Wald test
+peaks in Dec 2017; the weekly test, the post-futures samples and the
+slopes-only / crash-dummy checks (whose p-values allow for the search over
+dates) put the break in 2020. With a 2020 break added the slopes do not change
 significantly at the futures launch, but this depends on the data-chosen 2020
 date (with 2020-11-13 the daily test rejects, p = 0.026, through gold) and the
-2018-2020 segment is short. The rejection at March 2020 is mainly the gold
-slope. At the ETF launch equal slopes are not rejected (stock beta 1.223 vs
+2018-2020 segment is short. The rejection at March 2020 runs mainly through
+gold with weekly data and through both gold and stocks with daily data. At the ETF launch equal slopes are not rejected (stock beta 1.223 vs
 1.240 in the three-period split), with a wide confidence interval. Excluding
 the crash day, the post-ETF correlation with stocks is about the same as in
 2020-2023 daily and slightly higher weekly. Holding stocks and the dollar
@@ -231,7 +233,7 @@ bubble peak and 2020 with the COVID crash.
   paper.
 - **Standard errors.** Stata's `arch` reports OPG (BHHH) standard errors by
   default. rugarch's Hessian-based ones give much smaller t-statistics for
-  Bitcoin (beta: 43 vs 143; gamma becomes insignificant) and fail (NaN) when
+  Bitcoin (beta: about 42 vs 139; gamma becomes insignificant) and fail (NaN) when
   beta is near 1; OPG is used here and matches the paper's magnitudes.
 - **Data vendor.** Bitcoin from Coin Metrics (00:00 UTC reference rate) rather
   than coindesk. Daily returns differ around crashes (2013-04-11: -66% here vs a
@@ -257,8 +259,9 @@ bubble peak and 2020 with the COVID crash.
 - **Fed funds in Table 4.** The paper reports it in unexplained units (mean
   0.0005); it is kept in percent here. It is not used in any model of the
   extended sample.
-- **Holidays.** Carrying prices forward gives zero returns on 4-5% of weekdays
-  for the non-Bitcoin assets. This follows the paper (it reproduces the
+- **Holidays.** Carrying prices forward gives zero returns on 3.4-5.1% of
+  weekdays for the non-Bitcoin assets over 2010-2026 (FTSE 3.4%, MSCI 3.8%,
+  USD/EUR 5.1%). This follows the paper (it reproduces the
   paper's 1824 observations) but slightly lowers their volatility and
   correlations.
 - **Data checks.** Bitcoin from Coin Metrics is the end-of-day (00:00 UTC next
@@ -275,6 +278,9 @@ bubble peak and 2020 with the COVID crash.
   from the new regime to the old one lowers the Wald statistic from 25.0 to
   8.9. The GARCH Wald tests treat the estimates of different periods as
   independent.
+- **Degenerate fit.** In `table7_gjrx_post_etf.csv` the USD/GBP GJR-X model
+  is degenerate (alpha -0.0135, beta 1.00, QML t of gamma 555); that column is
+  not used in the report.
 
 ## Data
 

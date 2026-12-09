@@ -21,7 +21,7 @@ source("code/03_descriptive_stats.R");
 source("code/04_correlations.R");
 source("code/05_garch.R");
 source("code/06_figures.R");
-source("code/07_dyhrberg_garch.R");   # about 3 minutes (12 optimiser starts)
-source("code/08_structural_breaks.R"); # about 3 minutes (Bai-Perron search)
+source("code/07_dyhrberg_garch.R");   # about 3-4 minutes (12 optimiser starts)
+source("code/08_structural_breaks.R"); # about 3-4 minutes (Bai-Perron search)
 
 writeLines(capture.output(sessionInfo()), "output/sessionInfo.txt");

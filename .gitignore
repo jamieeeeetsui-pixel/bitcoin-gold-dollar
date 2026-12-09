@@ -3,3 +3,8 @@
 .Rproj.user/
 .DS_Store
 *.Rproj
+
+# LaTeX build files
+report/*.aux
+report/*.log
+report/*.out

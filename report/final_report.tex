@@ -46,20 +46,17 @@ and extend it to May 2026, a period in which Bitcoin futures (December 2017)
 and US spot Bitcoin ETFs (January 2024) opened the market to institutional
 investors. The main results of the paper replicate, although in the all-days
 model Bitcoin's volatility asymmetry is not significant once fat tails are
-allowed for. In the paper's sample Bitcoin's correlation with world stocks was
-0.025; after it the correlation is 0.299, which rules out the hedge label.
-Since March 2020 its daily beta to MSCI World is about 1.2 (0.53 and
-insignificant from December 2017 to March 2020). The stock exposure rose
-between 2017 and 2020, but its timing cannot be pinned down: HAC Wald tests at
-fixed dates cannot locate the rise, and daily and weekly data place it
-differently. Sup-Wald tests with an unknown break date locate a break in 2020.
-With a second break in March 2020, the slopes do not change significantly at
-the futures launch, though this depends on the 2020 date (with 13 November
-2020 the daily test rejects, $p=0.026$, through gold) and the 2018--2020
-segment is short. Equal stock betas before and after the spot ETF launch are
-not rejected (1.22 and 1.24), with a wide confidence interval, and once the
-crash day of 12 March 2020 is excluded Bitcoin's correlation with stocks after
-the ETF launch is about the same as in 2020--2023.
+allowed for. Bitcoin's correlation with world stocks rises from 0.025 in the
+paper's sample to 0.299 afterwards, so it is no longer a hedge for stocks.
+Since March 2020 its daily beta to MSCI World is about 1.2. The rise in stock
+exposure happened between 2017 and 2020, but it cannot be dated precisely.
+Wald tests at fixed dates reject equal exposures for any break in late 2017,
+including one before futures trading began. The daily sup-Wald statistic
+peaks in December 2017, while weekly data and checks that remove the shift in
+the mean return or the crash day of 12 March 2020 put the break in 2020. Stock
+betas before and after the spot ETF launch are nearly equal (1.22 and 1.24),
+with a wide confidence interval, and the evidence does not tie the change to
+either market-structure event.
 \end{abstract}
 
 %==============================================================================
@@ -116,22 +113,19 @@ standard errors, which remain valid when returns are not normal.
 
 Bitcoin's daily correlation with MSCI World rises from 0.025 in the paper's
 sample to 0.299 after it, so by the \citet{baurlucey2010} definitions it is no
-longer a hedge for stocks. Since March 2020 its daily beta to world stocks is
-about 1.2; between the futures launch and March 2020 it was 0.53 and not
-significant. HAC Wald tests reject stable exposures across the futures launch
-($p=0.001$), but they reject just as strongly when the break is put at the end
-of the paper's sample in July 2017, five months before futures trading began.
-Sup-Wald tests with the date left open locate a break in 2020, both in the
-sample that starts with the futures launch and in the full sample once a shift
-in the mean return or the crash day of 12 March 2020 is removed. With a second
-break in March 2020, the slopes do not change significantly
-at the futures launch, though this depends on the 2020 date (with 13 November
-2020 the daily test rejects, $p=0.026$, through gold) and the 2018--2020
-segment is short. The significant change at March 2020 itself comes mainly from
-the gold slope. Bitcoin's stock exposure rose between 2017 and 2020, but daily
-data put most of the rise in 2020 and weekly data at the futures launch, and
-neither change is significant on its own, so a gradual rise fits as well. At
-the ETF launch the stock beta stays at 1.2. Bitcoin's volatility persistence
+longer a hedge for stocks, and from March 2020 its daily stock beta is about
+1.2. HAC Wald tests reject stable exposures across the futures launch
+($p=0.001$). They reject just as strongly when the break is put at the end of
+the paper's sample in July 2017, five months before futures trading began.
+With the date left open, the standard daily sup-Wald statistic peaks in
+December 2017. The weekly test, the test on the sample that starts with the
+futures launch and the checks that remove a shift in the mean return or the
+crash day of 12 March 2020 put the break in 2020 instead. With a second,
+data-chosen break in March 2020 the slopes do not change significantly at the
+futures launch, though this depends on the date chosen and the 2018--2020
+segment is short. In that main specification neither the rise in the stock
+beta at the futures launch nor the one in 2020 is significant on its own, and a
+gradual rise fits as well. At the ETF launch the stock beta stays at 1.2. Bitcoin's volatility persistence
 falls from about 1.02 to about 0.94 ($p=0.059$ for equal persistence), and the
 sign of its asymmetry coefficient turns negative, but that change is not
 significant with QML standard errors.
@@ -159,7 +153,6 @@ eight hours after the London close of the FTSE 100, and MSCI World contains
 European and Asian markets that close earlier still. These timing differences
 matter for daily correlations and much less for weekly ones.
 
-
 Bitcoin trades every day, while the other assets trade only on business days.
 I follow \citet{baur2018} and \citet{dyhrberg2016} and carry the last price of
 the other assets forward over weekends and holidays, which gives them zero
@@ -182,37 +175,14 @@ updating in late May 2026, which fixes the end of the sample.
 
 \subsection{Sample periods}
 
-The replication uses the periods of the paper: Dyhrberg's sample (19 July 2010 to 22 May 2015) for
-Tables 1--3 of \citet{baur2018}, and what they call their extended sample (19
-July 2010 to 14 July 2017) for their Tables 4--7. I refer to the latter as the
-paper's sample throughout. For the descriptive extension I use windows that
-start where the paper ends, so that the comparison does not assume a break at
-the futures launch: 2017--26 (17 July 2017 to 22 May 2026), split into 2017--24 (to 10 January
-2024) and 2024--26 (from 11 January 2024, the first trading day of the spot
-ETFs). In these windows returns are computed from prices inside the window, so
-the first return of each window is that of its second day (12 January 2024 for
-2024--26, for example).
-
-The break tests need a second set of periods, defined by the events, and every return is
-assigned to the period in which it ends. Cboe was the first US exchange to list
-Bitcoin futures. Trading opened on the evening of Sunday 10 December 2017, so
-the first daily return with futures trading is that of Monday 11 December. CME
-followed a week later, and its first full trading day was 18 December. I use the
-Cboe date and report the CME date and the end of the paper's sample (17 July
-2017) as alternatives. The three event periods are pre-futures (returns before
-11 December 2017), futures--ETF (11 December 2017 to 10 January 2024) and
-post-ETF (from 11 January 2024). Throughout, a break date is the first daily
-return of the new period.
-
-\subsection{Check of the data against the paper}
-
-Table~\ref{tab:table1} compares the level statistics of Dyhrberg's sample with
-Table 1 of \citet{baur2018}. The non-Bitcoin series match the published values
-to the second decimal or nearly so (for example, the FTSE 100 mean is 6151.00
-in both and its standard deviation 523.08 against 523.07), which indicates that
-the series and the weekend treatment are the same. The Bitcoin price has a mean
-of 169.99 against 170.31 and a maximum of 1134.93 against 1147.25, a difference
-that comes from the vendor.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{fig1_prices_full.png}
+\caption{Daily prices, 19 July 2010 to 22 May 2026. Bitcoin is on a log scale.
+The dotted lines mark the end of the paper's sample (14 July 2017), the Cboe
+futures launch (11 December 2017, the first full trading day) and the first trading day of US spot Bitcoin
+ETFs (11 January 2024).}\label{fig:prices}
+\end{figure}
 
 \begin{table}[!htbp]
 \centering
@@ -236,27 +206,6 @@ Gold futures    & 1441.38 & 1441.23 & 194.24 & 194.08 & 1889.00 & 1888.70 \\
 Table 1 of \citet{baur2018}; ``Mine'' is
 \texttt{output/tables/table1\_replication.csv}.}
 \end{table}
-
-\subsection{Summary statistics}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.62\linewidth]{fig1_prices_full.png}
-\caption{Daily prices, 19 July 2010 to 22 May 2026. Bitcoin is on a log scale.
-The dotted lines mark the end of the paper's sample (14 July 2017), the Cboe
-futures launch (11 December 2017, the first full trading day) and the first trading day of US spot Bitcoin
-ETFs (11 January 2024).}\label{fig:prices}
-\end{figure}
-
-
-Table~\ref{tab:sumstats} reports return statistics for the paper's sample and
-for 2017--26. In the paper's sample my Bitcoin mean, 0.4004\% per day, is close
-to the published 0.4011\%, and the standard deviation is 5.80\% against 5.88\%.
-Bitcoin's kurtosis is higher here (20.85 against 15.73) because of the April
-2013 observation discussed above. Bitcoin's daily standard deviation falls from 5.80\% in the paper's sample to
-3.56\% in 2017--26, although it is still more than three times that of MSCI
-World. The stock indices, on the other hand, become more fat-tailed in 2017--26
-(kurtosis 22.64 for MSCI World against 7.74), partly because of March 2020.
 
 \begin{table}[!htbp]
 \centering
@@ -290,6 +239,49 @@ calendar days, the other assets weekdays only. Kurtosis is not in excess of 3.
 Source: \texttt{output/tables/table4\_returns\_paper\_ext.csv} and
 \texttt{table4\_returns\_post\_paper.csv}.}
 \end{table}
+
+The replication uses the periods of the paper: Dyhrberg's sample (19 July 2010 to 22 May 2015) for
+Tables 1--3 of \citet{baur2018}, and what they call their extended sample (19
+July 2010 to 14 July 2017) for their Tables 4--7. I refer to the latter as the
+paper's sample throughout. For the descriptive extension I use windows that
+start where the paper ends, so that the comparison does not assume a break at
+the futures launch: 2017--26 (17 July 2017 to 22 May 2026), split into 2017--24 (to 10 January
+2024) and 2024--26 (from 11 January 2024, the first trading day of the spot
+ETFs). In these windows returns are computed from prices inside the window, so
+the first return of each window is that of its second day (12 January 2024 for
+2024--26, for example).
+
+The break tests need a second set of periods, defined by the events, and every return is
+assigned to the period in which it ends. Cboe was the first US exchange to list
+Bitcoin futures. Trading opened on the evening of Sunday 10 December 2017, so
+the first daily return with futures trading is that of Monday 11 December. CME
+followed a week later, and its first full trading day was 18 December. I use the
+Cboe date and report the CME date and the end of the paper's sample (17 July
+2017) as alternatives. The three event periods are pre-futures (returns before
+11 December 2017), futures--ETF (11 December 2017 to 10 January 2024) and
+post-ETF (from 11 January 2024). Throughout, a break date is the first daily
+return of the new period.
+
+\subsection{Check of the data against the paper}
+
+Table~\ref{tab:table1} compares the level statistics of Dyhrberg's sample with
+Table 1 of \citet{baur2018}. The non-Bitcoin series match the published values
+to the second decimal or nearly so (for example, the FTSE 100 mean is 6151.00
+in both and its standard deviation 523.08 against 523.07), which indicates that
+the series and the weekend treatment are the same. The Bitcoin price has a mean
+of 169.99 against 170.31 and a maximum of 1134.93 against 1147.25, a difference
+that comes from the vendor.
+
+\subsection{Summary statistics}
+
+Table~\ref{tab:sumstats} reports return statistics for the paper's sample and
+for 2017--26. In the paper's sample my Bitcoin mean, 0.4004\% per day, is close
+to the published 0.4011\%, and the standard deviation is 5.80\% against 5.88\%.
+Bitcoin's kurtosis is higher here (20.85 against 15.73) because of the April
+2013 observation discussed above. Bitcoin's daily standard deviation falls from 5.80\% in the paper's sample to
+3.56\% in 2017--26, although it is still more than three times that of MSCI
+World. The stock indices, on the other hand, become more fat-tailed in 2017--26
+(kurtosis 22.64 for MSCI World against 7.74), partly because of March 2020.
 
 Figure~\ref{fig:prices} shows the price levels. Bitcoin rose from under one
 dollar to a peak of 124,825 dollars on 6 October 2025 and ended the sample at
@@ -877,9 +869,9 @@ every period. $p$-values rounded to three decimals. Source:
 \end{table}
 
 Once stocks are in the regression, the dollar slope is insignificant in every
-period of the three-period split ($t$ between 0.20 and 1.44; in the four-period
-split of Table~\ref{tab:four} one weekly slope, for 2018--2020, is positive and
-significant). The negative correlation between Bitcoin
+period of the three-period split ($t$ between 0.20 and 1.44). In the
+four-period split of Table~\ref{tab:four} one weekly slope, for 2018--2020, is
+positive and significant. The negative correlation between Bitcoin
 and the dollar in Table~\ref{tab:corr_ext}, and the negative $\phi$ in
 Table~\ref{tab:gjr_ext}, therefore mostly reflect the fact that the dollar
 tends to rise when stocks fall (their daily correlation is $-0.446$ in
@@ -896,7 +888,8 @@ Of the individual slopes, the MSCI World slope changes significantly at the
 futures date with daily data ($p=0.012$) but not with weekly data ($p=0.223$).
 Equal slopes before and after the ETF launch are not rejected ($p=0.164$
 daily, 0.421 weekly). The stock betas on the two sides are close (1.223 and
-1.240), but the difference of 0.016 has a HAC standard error of 0.392, so the
+1.240), but the difference of 0.016 (from unrounded estimates) has a HAC
+standard error of 0.392, so the
 95\% confidence interval for the change in beta runs from about $-0.75$ to
 $+0.78$ (\texttt{table8\_four\_period\_tests.csv}). The one slope that changes at
 the ETF date is the daily gold slope ($p=0.030$), which falls from 0.389 to
@@ -942,7 +935,9 @@ index returns, break in all four coefficients. sup-Wald: maximum of the
 Newey--West Wald statistic over break dates between 15\% and 85\% of the
 sample (lag 9, 6, 7 and 5 in the four columns); $p$-values from Hansen's (1997)
 approximation. ``From futures launch'' starts with the return of 11 December
-2017 (daily) or 13 December 2017 (weekly). Empty cells: date outside the
+2017 (daily) or 13 December 2017 (weekly). In the weekly columns each given
+date is represented by the first weekly return ending on or after it (for 9
+March 2020 the week ending 11 March 2020). Empty cells: date outside the
 trimmed range. Bai--Perron: up to five breaks, minimum segment 15\% of the
 sample, number chosen by BIC. Source: \texttt{output/tables/table9\_supwald.csv}.}
 \end{table}
@@ -1032,9 +1027,11 @@ tested it falls to 5.95 ($p=0.114$).
 the event-date tests compare the pre-futures and post-ETF years with a mixture
 of two regimes. Table~\ref{tab:four} therefore splits that period at 10 March
 2020, where the slopes-only test on the full daily sample has its maximum
-(check (a) in Table~\ref{tab:supcheck}). That check has no crash dummy, while
-the regression has one; with the dummy the maximum is 8 June 2020 (check (c)),
-so the lower panel also reports tests at that date. The crash return of 12 March has its
+(check (a) in Table~\ref{tab:supcheck}). I use it as the main split because
+it is the candidate closest to the crash and keeps the post-2020 period long.
+With the crash dummy that the regression includes, the maximum is 8 June 2020
+(check (c)); the lower panel reports tests at that date as the alternative,
+which gives a larger daily change in the stock beta. The crash return of 12 March has its
 own dummy and enters no slope. The 2020 date was
 picked from the same data, which makes the test at that date a pretest that
 overstates the evidence for a break there, and the second period has only 586
@@ -1093,11 +1090,11 @@ weekly), although the point estimates rise. The MSCI World slope goes from
 0.357 to 0.529 with daily data and from 0.783 to 1.442 with weekly data
 ($p=0.419$ for that slope alone), and the daily gold slope from 0.126 to 0.839
 ($p=0.059$). At March 2020 equal slopes are rejected at 5\% ($p=0.027$ daily,
-0.034 weekly), mainly through the gold slope, which falls back with both
-frequencies (daily from 0.839 to 0.170, $p=0.048$; weekly from 1.846 to 0.086,
-$p=0.026$). The daily MSCI World slope rises from 0.529 to 1.227 ($p=0.071$),
-while the weekly one hardly moves (1.442 to 1.511), so the rejection in 2020 is
-not clear evidence of a change in stock exposure at that date. After the ETF launch
+0.034 weekly). With weekly data the rejection comes mainly through the gold
+slope, which falls from 1.846 to 0.086 ($p=0.026$), while the MSCI World slope
+hardly moves (1.442 to 1.511, $p=0.917$). With daily data gold and stocks
+contribute about equally: the gold slope falls from 0.839 to 0.170
+($p=0.048$) and the MSCI World slope rises from 0.529 to 1.227 ($p=0.071$). After the ETF launch
 the slopes are stable ($p=0.881$ daily, 0.949 weekly), with MSCI World slopes
 of 1.227 and 1.240. The fall in the gold slope that the three-period
 regression places at the ETF date belongs to 2020.
@@ -1121,7 +1118,10 @@ market itself, since the daily standard deviation of MSCI World rises from
 3.99\%. In the three-period split, the correlation rises at the ETF launch from
 0.308 to 0.356 at an unchanged beta, while Bitcoin's daily standard deviation
 falls from 4.40\% to 2.98\% and that of MSCI World only from 1.08\% to 0.86\%
-(\texttt{table8\_period\_moments.csv}).
+(\texttt{table8\_period\_moments.csv}). With an unchanged beta, a fall in
+Bitcoin's own volatility raises its correlation with stocks, which is
+consistent with the correlation rising at the ETF launch while the beta did
+not.
 
 \begin{table}[!htbp]
 \centering
@@ -1168,22 +1168,27 @@ The evidence for December 2017 consists of the full-sample daily maximum of
 the standard test, whose size owes much to the mean return, and the rise in
 the weekly stock beta at the futures launch, which is not significant. The
 evidence for 2020 comes from Tables~\ref{tab:supwald} and~\ref{tab:supcheck},
-which are valid tests, and from the rolling correlations in
-Figure~\ref{fig:rolling}. Any full-sample split between late 2017 and early
-2020 separates the quiet years before 2018 from those after 2020 about equally
-well, so the upper curve of Figure~\ref{fig:supwald} is flat, while the lower
-panel shows that 2018 and 2019 differ from the later years. I conclude that the regression changed in 2020, more than two
-years after the futures launch. Bitcoin's stock exposure rose between 2017 and
-2020, but daily data put most of the rise in 2020 and weekly data at the
-futures launch, and in the main specification neither change is significant on
-its own; a gradual rise fits the estimates as well.
+whose $p$-values allow for the search over dates (subject to the caveat on
+regressor variances in Section~\ref{sec:conclusion}), and from the rolling
+correlations in Figure~\ref{fig:rolling}. Any full-sample split between late
+2017 and early 2020 separates the quiet years before 2018 from those after
+2020 about equally well. This is why the upper curve of
+Figure~\ref{fig:supwald} is flat, while the lower panel shows that 2018 and
+2019 differ from the later years. I conclude that the relation changed in
+2020, more than two years after the futures launch, with weekly data mainly
+through gold and with daily data through both gold and stocks. Bitcoin's stock
+exposure rose between 2017 and 2020. Daily data put most of the rise in 2020
+and weekly data at the futures launch. In the main specification neither
+change is significant on its own, and a gradual rise fits the estimates as
+well.
 
 \paragraph{Volatility process.} Table~\ref{tab:gjr_break} estimates the
 Bitcoin GJR model in the three event periods and tests for equal parameters.
 Between the pre-futures and the futures--ETF period the QML Wald test of equal
 $(\alpha,\gamma,\beta)$ rejects at 5\% ($p=0.028$), but neither the $\gamma$
 test ($p=0.202$) nor the persistence test ($p=0.059$) is significant on its
-own. In the futures--ETF period the persistence of 0.944
+own. Like the event-date regressions, this test compares fixed periods and
+does not show when the change happened. In the futures--ETF period the persistence of 0.944
 is significantly below one with QML standard errors ($t=-2.47$). The
 pre-futures value of 1.020 is not significantly different from one ($t=0.60$),
 and neither is the post-ETF value of 0.933 ($t=-1.59$). Between the
@@ -1198,7 +1203,6 @@ the level of Bitcoin's volatility rather than a change in its dynamics. The
 other part is non-normality, which inflates the Gaussian LR statistic as it
 inflates OPG $t$-statistics.
 
-
 %==============================================================================
 \FloatBarrier
 \section{Conclusions and limitations}\label{sec:conclusion}
@@ -1208,31 +1212,32 @@ With free data from other vendors I reproduce the main findings of
 \citet{baur2018} for 2010--2017: Bitcoin returns were uncorrelated with gold,
 the dollar and stocks, its dollar coefficient was insignificant, and its
 volatility was compatible with an integrated process. After 2017 Bitcoin
-behaves like a high-beta risk asset. Since March 2020 its daily stock beta is
-about 1.2 (0.53 and insignificant from the futures launch to March 2020), and
-its volatility persistence estimates are below one.
+became a high-beta risk asset. Its weekly stock beta is between about 1.4 and
+1.7 from the futures launch on, its daily beta is about 1.2 from March 2020
+(0.53 and insignificant before), and its volatility persistence estimates are
+below one.
 
-The timing is harder to pin down. As Section~\ref{sec:breaks} shows, the
-sup-Wald tests locate a break in 2020, and the stock exposure rose at some point between 2017 and 2020, with daily data
-placing most of the rise in 2020 and weekly data at the futures launch. In the
-four-period regression the slopes do not change significantly at the futures
-launch, but that result depends on the data-chosen 2020 date (with 13 November
-2020 the daily test rejects through gold), the 2018--2020 segment is short, and
-the significant change at March 2020 is mostly in the gold slope. At the ETF
-launch the tests do not reject an unchanged stock beta (1.22 before, 1.24
-after), but the 95\% confidence interval for the change runs from about $-0.75$
-to $+0.78$. Excluding the crash day, Bitcoin's correlation with stocks after the
-ETF launch is about the same as in 2020--2023.
+The timing is harder to establish. The standard daily sup-Wald test peaks in
+December 2017, while the weekly test, the post-futures sample and the checks
+that remove the mean shift or the crash day put the break in 2020
+(Section~\ref{sec:breaks}). Daily data place most of the rise in the stock
+beta in 2020 and weekly data at the futures launch. In the four-period
+regression the slopes do not change significantly at the futures launch. That
+result is fragile, because the 2020 date was chosen from the data and the
+2018--2020 segment is short. At the ETF launch the stock beta is unchanged
+(1.22 and 1.24), with a 95\% confidence interval for the change from about
+$-0.75$ to $+0.78$. Excluding the crash day, Bitcoin's correlation with stocks
+after the ETF launch is about the same as in 2020--2023.
 
 In the terms of \citet{baurlucey2010}, Bitcoin has gone from a hedge for stocks
 to at most a diversifier, and it was no safe haven on the worst stock market
 day of the sample (12 March 2020). Its negative correlation with the dollar
-mostly runs through stocks. Its plain correlation with gold is small but
-significant after 2017 (0.111 daily in 2017--24, 0.090 after the ETF launch).
-The gold slope, holding stocks and the dollar fixed, was significant only
-between the futures launch and March 2020 (with the data-chosen March 2020
-split; daily 0.839, falling to 0.170 afterwards, $p=0.048$). Bitcoin has not
-behaved like digital gold in any of the periods. Since 2017 gold's volatility,
+mostly runs through stocks. Bitcoin has not behaved like digital gold in any
+of the periods. Its plain correlation with gold is small but significant after
+2017 (0.111 daily in 2017--24, 0.090 after the ETF launch). The gold slope,
+holding stocks and the dollar fixed, was significant only between the futures
+launch and March 2020 (daily 0.839, then 0.170, $p=0.048$), and that split was
+chosen from the data. Since 2017 gold's volatility,
 rather than Bitcoin's, rises more after price increases.
 
 The break tests do not show why the relation changed. The futures launch
@@ -1242,8 +1247,8 @@ stock correlation with the 2022 interest-rate increases. Each could raise
 Bitcoin's co-movement with stocks without any role for institutional access,
 so the results do not identify a causal effect of futures or ETFs.
 
-My Bitcoin asymmetry coefficient is half the published one
-(Section~\ref{sec:replication}; the cause could not be pinned down). There is no gold spot series, the dollar
+My Bitcoin asymmetry coefficient is half the published one, and I could not
+find out why (Section~\ref{sec:replication}). There is no gold spot series, the dollar
 index may not be the one the paper used, and carrying prices forward over
 holidays creates zero returns that slightly lower the correlations with
 Bitcoin.

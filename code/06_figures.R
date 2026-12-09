@@ -7,6 +7,7 @@
 ##                                           (Bitcoin on a log scale)
 ##   output/figures/fig3_rolling_corr.png  : 1-year rolling correlation of
 ##                                           Bitcoin with stocks, gold and USD
+##   output/tables/rolling_corr_btc.csv    : the rolling correlations
 ## Run from the repository root after 02_clean_data.R.
 ##==============================================================================
 
@@ -16,7 +17,7 @@ panel = read.csv("data/clean/panel_daily.csv");
 panel$date = as.Date(panel$date);
 
 paper_end = as.Date("2017-07-14");          # end of the paper's extended sample
-events    = as.Date(c("2017-12-10", "2024-01-11"));
+events    = as.Date(c("2017-12-11", "2024-01-11"));
 event_lab = c("BTC futures", "Spot BTC ETFs");
 
 ## colours: first three categorical slots of the dataviz reference palette,

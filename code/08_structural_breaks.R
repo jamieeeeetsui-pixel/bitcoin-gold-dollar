@@ -38,7 +38,7 @@
 ##   output/tables/table10_gjr_break.csv       : Bitcoin GJR by period
 ##   output/tables/table10_gjr_tests.csv       : tests of equal GJR parameters
 ##   output/figures/fig4_supwald.png           : Wald statistic by break date
-## Run from the repository root after 02_clean_data.R. About 4 minutes, most
+## Run from the repository root after 02_clean_data.R. About 3-4 minutes, most
 ## of it in the daily Bai-Perron search and the sup-Wald checks.
 ##==============================================================================
 
@@ -296,6 +296,8 @@ sup_wald_partial = function(r, mode, dummy = NULL, trim = 0.15){
   }
   st  = sapply(from:to, wald_tau);
   lam = ((n - from) * to) / (from * (n - to));
+  ## internal strucchange function, the same one sctest() uses; called directly
+  ## because sctest() only covers a break in all coefficients, not this partial one
   pv  = function(x) strucchange:::pvalue.Fstats(x, type = "supF", k = k, lambda = lam);
   cv  = uniroot(function(x) pv(x) - 0.05, c(1, 100))$root;
   list(stat = max(st), p = pv(max(st)), cv = cv, k = k, sample = range(r$date),

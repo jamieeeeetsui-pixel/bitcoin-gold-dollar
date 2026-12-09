@@ -16,8 +16,12 @@
 ## Standard errors: OPG (Stata's default for arch); OLS for the first step of
 ## Table 3. FTSE and gold enter divided by 1000 for numerical stability; their
 ## coefficients are converted back to the original units.
-##   output/tables/table2_dyhrberg_garch.csv
-##   output/tables/table3_dyhrberg_egarch.csv
+##   output/tables/table2_dyhrberg_garch.csv    : Table 2, mine and the paper's
+##   output/tables/table2_flat_likelihood.csv  : variance-equation estimates of
+##                                               the near-optimal starts
+##   output/tables/table3_dyhrberg_egarch.csv   : Table 3, mine and the paper's
+## The paper columns show the published coefficients and t-statistics as
+## printed, without stars.
 ## Run from the repository root after 02_clean_data.R.
 ##==============================================================================
 
@@ -47,6 +51,8 @@ stars = function(t){
 }
 fmt = function(b, t) sprintf("%s%s (%.2f)", formatC(b, digits = 3, format = "fg", flag = "#"),
                              stars(t), t);
+## published values, kept as printed (strings) and without stars
+fmt_paper = function(b, t) sprintf("%s (%.2f)", b, t);
 
 ##==============================================================================
 ## 1. Table 2: GARCH(1,1) with exp(.) regressors in the variance, one-step ML
@@ -115,13 +121,14 @@ resc = rep(1, length(th));
 resc[c(3 + 4:5, k + 1 + 4:5)] = 1 / 1000;
 b2 = th * resc;  s2e = se * resc;
 
-paper2 = c(-0.0505, 0.0775, -0.0131, 0.108, 0.0530, -0.0749, 0.0000100, 0.000161,
-           -4.205, -9.239, 12.78, -8.592, -0.000625, 0.0176, 0.276, 0.724);
+paper2 = c("-0.0505", "0.0775", "-0.0131", "0.108", "0.0530", "-0.0749", "0.0000100",
+           "0.000161", "-4.205", "-9.239", "12.78", "-8.592", "-0.000625", "0.0176",
+           "0.276", "0.724");
 paper2_t = c(-1.11, 2.54, -0.49, 2.87, 2.87, -2.52, 2.97, 0.98,
              -1.86, -6.10, 10.33, -4.55, -2.91, 1.40, 16.61, 68.85);
 t2 = data.frame(row.names = nm2,
                 replication = fmt(b2, b2 / s2e),
-                baur_et_al  = fmt(paper2, paper2_t));
+                baur_et_al  = fmt_paper(paper2, paper2_t));
 t2 = rbind(t2, "Log-likelihood" = c(sprintf("%.1f", -opt$value), ""),
                Observations     = c(length(Y), 1767));
 write.csv(t2, "output/tables/table2_dyhrberg_garch.csv");
@@ -166,13 +173,14 @@ tv  = c(b[vx] / se3[vx], b[c("omega", "alpha1", "gamma1", "beta1")] /
 nm3 = c(xlab, "Bitcoin return t-1", "Constant",
         paste("Var:", xlab), "Var: constant", "alpha (sign)", "gamma (size)",
         "delta (persistence)");
-paper3 = c(0.132, 0.103, -0.0853, 0.0000122, 0.000287, 0.107, -0.1000,
-           -0.834, 1.368, -1.277, -0.000110, 0.000249, 0.890, 0.0211, 0.494, 0.877);
+paper3 = c("0.132", "0.103", "-0.0853", "0.0000122", "0.000287", "0.107", "-0.1000",
+           "-0.834", "1.368", "-1.277", "-0.000110", "0.000249", "0.890", "0.0211",
+           "0.494", "0.877");
 paper3_t = c(2.72, 3.31, -1.87, 2.48, 1.07, 3.73, -1.46,
              -4.38, 9.98, -6.11, -5.14, 0.17, 3.25, 1.39, 22.50, 126.89);
 t3 = data.frame(row.names = nm3,
                 replication = fmt(c(bm, bv), c(tm, tv)),
-                baur_et_al  = fmt(paper3, paper3_t));
+                baur_et_al  = fmt_paper(paper3, paper3_t));
 t3 = rbind(t3, Observations = c(length(Y), 1767));
 write.csv(t3, "output/tables/table3_dyhrberg_egarch.csv");
 cat("\nTable 3: EGARCH(1,1)-X (Dyhrberg 2016), two-step, replication vs Baur et al.\n");
