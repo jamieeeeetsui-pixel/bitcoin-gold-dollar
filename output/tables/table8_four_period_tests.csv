@@ -1,0 +1,27 @@
+"frequency","spec","comparison","wald_slopes","p_slopes","msci_diff","msci_diff_se","p_msci","gold_diff","gold_diff_se","p_gold"
+"daily","2020-03-10, crash dummy","pre_futures vs futures_to_2020",5.225,0.156,0.172,0.441,0.697,0.713,0.378,0.059
+"daily","2020-03-10, crash dummy","futures_to_2020 vs from_2020_to_etf",9.211,0.0266,0.698,0.386,0.0705,-0.668,0.337,0.0475
+"daily","2020-03-10, crash dummy","from_2020_to_etf vs post_etf",0.667,0.881,0.013,0.356,0.971,-0.105,0.158,0.505
+"daily","2020-11-13, crash dummy","pre_futures vs futures_to_2020",9.253,0.0261,0.328,0.338,0.331,0.599,0.274,0.0286
+"daily","2020-11-13, crash dummy","futures_to_2020 vs from_2020_to_etf",25.188,1.41e-05,0.889,0.291,0.00226,-0.812,0.256,0.00148
+"daily","2020-11-13, crash dummy","from_2020_to_etf vs post_etf",2.739,0.434,-0.335,0.38,0.379,0.153,0.213,0.473
+"daily","2020-03-10, no crash dummy","pre_futures vs futures_to_2020",5.225,0.156,0.172,0.441,0.697,0.713,0.378,0.059
+"daily","2020-03-10, no crash dummy","futures_to_2020 vs from_2020_to_etf",13.454,0.00375,0.928,0.361,0.0103,-0.624,0.336,0.0637
+"daily","2020-03-10, no crash dummy","from_2020_to_etf vs post_etf",1.812,0.612,-0.217,0.396,0.584,-0.15,0.159,0.345
+"daily","2020-06-08, crash dummy","pre_futures vs futures_to_2020",5.216,0.157,0.31,0.357,0.386,0.534,0.299,0.0734
+"daily","2020-06-08, crash dummy","futures_to_2020 vs from_2020_to_etf",26.519,7.43e-06,0.792,0.299,0.00813,-0.579,0.264,0.0281
+"daily","2020-06-08, crash dummy","from_2020_to_etf vs post_etf",2.756,0.431,-0.219,0.369,0.553,-0.016,0.188,0.934
+"weekly","2020-03-10, crash dummy","pre_futures vs futures_to_2020",2.531,0.47,0.658,0.814,0.419,1.264,0.87,0.146
+"weekly","2020-03-10, crash dummy","futures_to_2020 vs from_2020_to_etf",8.707,0.0335,0.069,0.662,0.917,-1.76,0.791,0.0261
+"weekly","2020-03-10, crash dummy","from_2020_to_etf vs post_etf",0.359,0.949,0.239,0.462,0.606,-0.101,0.388,0.794
+"weekly","2020-11-13, crash dummy","pre_futures vs futures_to_2020",2.803,0.423,0.352,0.665,0.596,0.533,0.664,0.422
+"weekly","2020-11-13, crash dummy","futures_to_2020 vs from_2020_to_etf",7.381,0.0607,0.664,0.574,0.247,-1.249,0.625,0.0456
+"weekly","2020-11-13, crash dummy","from_2020_to_etf vs post_etf",0.16,0.984,-0.05,0.574,0.93,0.119,0.506,0.815
+"weekly","2020-03-10, no crash dummy","pre_futures vs futures_to_2020",2.531,0.47,0.658,0.814,0.419,1.264,0.87,0.146
+"weekly","2020-03-10, no crash dummy","futures_to_2020 vs from_2020_to_etf",10.63,0.0139,0.156,0.651,0.811,-1.691,0.801,0.0348
+"weekly","2020-03-10, no crash dummy","from_2020_to_etf vs post_etf",0.64,0.887,0.152,0.45,0.736,-0.17,0.398,0.669
+"weekly","2020-06-08, crash dummy","pre_futures vs futures_to_2020",1.515,0.679,0.451,0.682,0.509,0.57,0.746,0.444
+"weekly","2020-06-08, crash dummy","futures_to_2020 vs from_2020_to_etf",8.484,0.037,0.334,0.572,0.559,-1.181,0.677,0.081
+"weekly","2020-06-08, crash dummy","from_2020_to_etf vs post_etf",0.367,0.947,0.181,0.55,0.742,0.013,0.454,0.978
+"daily","three periods, no 2020 break","futures_to_etf vs post_etf",5.107,0.164,0.016,0.392,0.967,-0.324,0.15,0.0304
+"weekly","three periods, no 2020 break","futures_to_etf vs post_etf",2.816,0.421,0.171,0.425,0.687,-0.603,0.373,0.106

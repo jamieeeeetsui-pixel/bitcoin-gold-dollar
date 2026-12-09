@@ -19,6 +19,8 @@
 ##   output/tables/table6_gjr_<period>.csv : Table 6, no regressor
 ##   output/tables/table7_gjrx_<period>.csv: Table 7, USD index in the mean
 ##   output/tables/gjr_btc_by_period.csv   : Bitcoin column of Table 6 by period
+##   output/tables/gjr_btc_vendor_check.csv: Bitcoin column of Table 6 with
+##                                           returns clipped to the paper's range
 ## Run from the repository root after 02_clean_data.R.
 ##==============================================================================
 
@@ -152,3 +154,20 @@ rownames(btc_by_period) = rownames(t6);
 write.csv(btc_by_period, "output/tables/gjr_btc_by_period.csv");
 cat("\nBitcoin GJR-GARCH by period\n");
 print(noquote(btc_by_period));
+
+##==============================================================================
+## 3. Vendor check. Coin Metrics has larger crash-day returns than the paper's
+##    coindesk series (2013-04-11: -66.5% here, smallest return in the paper's
+##    Table 4: -49.15%). Clip the Bitcoin returns of the paper's sample to the
+##    range of the paper's Table 4 and re-estimate, to see whether those few
+##    days explain why gamma is half the published value.
+##==============================================================================
+paper_min = -49.1528;  paper_max = 42.4580;    # paper, Table 4, Bitcoin return
+d   = get_returns("btc", periods$paper_ext, weekdays_only = FALSE);
+r_c = pmin(pmax(d$r, paper_min), paper_max);
+vendor = cbind(coin_metrics = format_col(fit_gjr(d$r)),
+               clipped      = format_col(fit_gjr(r_c)));
+vendor = rbind(vendor, "Returns clipped" = c(0, sum(r_c != d$r)));
+write.csv(vendor, "output/tables/gjr_btc_vendor_check.csv");
+cat("\nBitcoin GJR-GARCH, paper's sample, returns clipped to the paper's range\n");
+print(noquote(vendor));

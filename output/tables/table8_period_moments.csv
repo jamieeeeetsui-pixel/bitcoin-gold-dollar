@@ -1,0 +1,23 @@
+"frequency","scheme","period","obs","sd_btc","sd_msci","corr_btc_msci"
+"daily","3","pre_futures",1929,6.476,0.821,0.026
+"daily","3","futures_to_etf",1588,4.4,1.078,0.308
+"daily","3","post_etf",617,2.978,0.858,0.356
+"weekly","3","pre_futures",385,16.18,1.913,0.042
+"weekly","3","futures_to_etf",318,9.861,2.453,0.376
+"weekly","3","post_etf",123,6.246,1.697,0.453
+"daily","4","pre_futures",1929,6.476,0.821,0.026
+"daily","4","futures_to_2020",586,4.636,0.83,0.067
+"daily","4","from_2020_to_etf",1002,4.255,1.199,0.423
+"daily","4","post_etf",617,2.978,0.858,0.356
+"weekly","4","pre_futures",385,16.18,1.913,0.042
+"weekly","4","futures_to_2020",117,10.498,1.797,0.134
+"weekly","4","from_2020_to_etf",201,9.467,2.767,0.493
+"weekly","4","post_etf",123,6.246,1.697,0.453
+"daily","4, crash return excluded","pre_futures",1929,6.476,0.821,0.026
+"daily","4, crash return excluded","futures_to_2020",586,4.636,0.83,0.067
+"daily","4, crash return excluded","from_2020_to_etf",1001,3.986,1.153,0.362
+"daily","4, crash return excluded","post_etf",617,2.978,0.858,0.356
+"weekly","4, crash return excluded","pre_futures",385,16.18,1.913,0.042
+"weekly","4, crash return excluded","futures_to_2020",117,10.498,1.797,0.134
+"weekly","4, crash return excluded","from_2020_to_etf",200,9.066,2.529,0.426
+"weekly","4, crash return excluded","post_etf",123,6.246,1.697,0.453

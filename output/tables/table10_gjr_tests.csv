@@ -1,0 +1,9 @@
+"comparison","test","statistic","df","p_value"
+"pre_futures vs futures_to_etf","LR, all 6 parameters equal (normal likelihood)",71.654,6,1.87e-13
+"pre_futures vs futures_to_etf","QML robust Wald, alpha, gamma, beta equal",9.071,3,0.0284
+"pre_futures vs futures_to_etf","QML robust Wald, gamma equal",1.627,1,0.202
+"pre_futures vs futures_to_etf","QML robust Wald, persistence equal",3.556,1,0.0593
+"futures_to_etf vs post_etf","LR, all 6 parameters equal (normal likelihood)",56.727,6,2.07e-10
+"futures_to_etf vs post_etf","QML robust Wald, alpha, gamma, beta equal",0.086,3,0.994
+"futures_to_etf vs post_etf","QML robust Wald, gamma equal",0.007,1,0.935
+"futures_to_etf vs post_etf","QML robust Wald, persistence equal",0.049,1,0.825

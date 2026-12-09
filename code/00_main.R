@@ -7,7 +7,7 @@
 rm(list = ls());                 # refresh memory
 
 ## packages used anywhere in the project
-needed  = c("jsonlite", "rugarch", "numDeriv");
+needed  = c("jsonlite", "rugarch", "numDeriv", "sandwich", "strucchange");
 missing = needed[!sapply(needed, requireNamespace, quietly = TRUE)];
 if (length(missing) > 0) install.packages(missing, repos = "https://cloud.r-project.org");
 
@@ -22,5 +22,6 @@ source("code/04_correlations.R");
 source("code/05_garch.R");
 source("code/06_figures.R");
 source("code/07_dyhrberg_garch.R");   # about 3 minutes (12 optimiser starts)
+source("code/08_structural_breaks.R"); # about 3 minutes (Bai-Perron search)
 
 writeLines(capture.output(sessionInfo()), "output/sessionInfo.txt");
