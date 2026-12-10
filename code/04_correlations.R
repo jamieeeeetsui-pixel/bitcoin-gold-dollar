@@ -10,21 +10,18 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
 
 panel = read.csv("data/clean/panel_daily.csv");
 panel$date = as.Date(panel$date);
 
-periods = list(
-  paper_ext  = c("2010-07-19", "2017-07-14"),   # Baur et al. (2018) Section 3
-  post_paper = c("2017-07-17", "2026-05-22"),
-  pre_etf    = c("2017-07-17", "2024-01-10"),
-  post_etf   = c("2024-01-11", "2026-05-22"));
+## periods used here (from functions.R): the paper's sample and the three
+## windows after it
+periods = sample_periods[c("paper_ext", "post_paper", "pre_etf", "post_etf")];
 
 assets = c("btc", "usdeur", "usdgbp", "usdindex", "ftse", "msci", "gold_fut");
-labels = c("Bitcoin", "USD/EUR", "USD/GBP", "USD index", "FTSE 100",
-           "MSCI World", "Gold future");
-
-pct_ret = function(p) 100 * diff(log(p));
+asset_labels = c("Bitcoin", "USD/EUR", "USD/GBP", "USD index", "FTSE 100",
+                 "MSCI World", "Gold future");          # row and column names
 
 ##------------------------------------------------------------------------------
 ## returns(): matrix of percentage log returns in a period.
@@ -39,12 +36,13 @@ returns = function(p, freq){
 }
 
 ##------------------------------------------------------------------------------
-## stars(): significance stars for a correlation r estimated from n pairs
+## stars_corr(): significance stars for a correlation r estimated from n
+## pairs, from the t-test of zero correlation with n - 2 degrees of freedom
 ##------------------------------------------------------------------------------
-stars = function(r, n){
-  t = r * sqrt((n - 2) / (1 - r^2));
-  p = 2 * pt(-abs(t), df = n - 2);
-  ifelse(p < 0.01, "***", ifelse(p < 0.05, "**", ifelse(p < 0.10, "*", "")));
+stars_corr = function(r, n){
+  t_stat = r * sqrt((n - 2) / (1 - r^2));      # t-statistic of r
+  p      = 2 * pt(-abs(t_stat), df = n - 2);   # two-sided p-value
+  stars_from_p(p);
 }
 
 ##------------------------------------------------------------------------------
@@ -53,10 +51,10 @@ stars = function(r, n){
 corr_table = function(r){
   n   = nrow(r);
   cm  = cor(r);
-  out = matrix("", ncol(r), ncol(r), dimnames = list(labels, labels));
+  out = matrix("", ncol(r), ncol(r), dimnames = list(asset_labels, asset_labels));
   for (i in seq_along(assets)) for (j in seq_len(i)){
     out[i, j] = if (i == j) "1" else
-      paste0(sprintf("%.3f", cm[i, j]), stars(cm[i, j], n));
+      paste0(sprintf("%.3f", cm[i, j]), stars_corr(cm[i, j], n));
   }
   rbind(out, Observations = c(n, rep("", ncol(r) - 1)));
 }
@@ -82,11 +80,11 @@ btc_row = NULL;
 for (f in c("daily", "weekly")) for (p in names(periods)){
   r   = returns(periods[[p]], f);
   cm  = cor(r)["btc", -1];
-  col = c(paste0(sprintf("%.3f", cm), stars(cm, nrow(r))), nrow(r));
+  col = c(paste0(sprintf("%.3f", cm), stars_corr(cm, nrow(r))), nrow(r));
   btc_row = cbind(btc_row, col);
   colnames(btc_row)[ncol(btc_row)] = paste(f, p, sep = "_");
 }
-rownames(btc_row) = c(labels[-1], "Observations");
+rownames(btc_row) = c(asset_labels[-1], "Observations");
 write.csv(btc_row, "output/tables/table5_btc_row_by_period.csv");
 cat("\nCorrelation of Bitcoin with the other assets, by period\n");
 print(noquote(btc_row));

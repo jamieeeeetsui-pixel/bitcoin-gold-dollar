@@ -50,8 +50,9 @@ allowed for. Bitcoin's correlation with world stocks rises from 0.025 in the
 paper's sample to 0.299 afterwards, so it is no longer a hedge for stocks.
 Since March 2020 its daily beta to MSCI World is about 1.2. The rise in stock
 exposure happened between 2017 and 2020, but it cannot be dated precisely.
-Wald tests at fixed dates reject equal exposures for any break in late 2017,
-including one before futures trading began. The daily sup-Wald statistic
+Wald tests at fixed dates reject equal exposures with the break at the
+futures launch, and just as strongly with it in July 2017, before futures
+trading began. The daily sup-Wald statistic
 peaks in December 2017, while weekly data and checks that remove the shift in
 the mean return or the crash day of 12 March 2020 put the break in 2020. Stock
 betas before and after the spot ETF launch are nearly equal (1.22 and 1.24),
@@ -88,16 +89,23 @@ the stock indices; and its volatility persistence was above one.
 Bitcoin was mainly a diversifier, with safe-haven behaviour only against weekly
 extreme declines in Asian stocks.
 
-All of these studies use data from before December 2017. In that month Cboe
+These studies use data from before December 2017. In that month Cboe
 and CME listed cash-settled Bitcoin futures, which gave regulated institutions
 a way to trade Bitcoin exposure without holding coins. On 11 January 2024 the
 first US spot Bitcoin ETFs began trading, which made Bitcoin available in an
 ordinary brokerage account. If the investors who entered through these
 products also hold equities and adjust their overall risk exposure at the same
 time, Bitcoin should start to move with stocks, and the result of
-\citet{baur2018} would no longer hold. This project asks whether their
-conclusion still holds with nine more years of data and, if it does not,
-whether the change lines up with the two market-structure events.
+\citet{baur2018} would no longer hold. Later studies show that the relation
+did change around 2020. \citet{conlon2020} find that during the COVID-19 bear
+market Bitcoin was not a safe haven and fell in lockstep with the S\&P 500, and
+\citet{iyer2022} reports that spillovers from Bitcoin to US and
+emerging-market equity indices increased after the onset of the pandemic.
+Neither study tests when the change happened or whether it lines up with the
+market-structure events. This project asks whether the conclusion of
+\citet{baur2018} still holds with nine more years of data and, if it does not,
+whether the change lines up with the futures and ETF launches. The data run to
+May 2026 and so cover more than two years of spot-ETF trading.
 
 I first replicate \citet{baur2018} with free data (Coin Metrics, FRED and Yahoo
 Finance instead of coindesk.com and Datastream), which checks whether their
@@ -348,8 +356,8 @@ the threshold model of \citet{gjr1993} built on the GARCH model of
 Stata, which \citet{baur2018} use: the extra term switches on after
 \emph{positive} shocks. A negative $\gamma$ is the usual equity pattern (bad
 news raises volatility more than good news); a positive $\gamma$ means that
-price increases raise volatility more. The R package \texttt{rugarch} that I use
-switches the term on after \emph{negative} shocks,
+price increases raise volatility more. The R package \texttt{rugarch} \citep{galanos2026}
+that I use switches the term on after \emph{negative} shocks,
 $h_t=\omega+(a+g\,I(e_{t-1}<0))e_{t-1}^2+\beta h_{t-1}$. Since
 $I(e>0)=1-I(e<0)$ for $e\neq 0$, the two forms are the same model with
 \begin{equation}
@@ -465,8 +473,8 @@ All code and data are in the GitHub repository
 \url{https://github.com/jamieeeeetsui-pixel/bitcoin-gold-dollar}
 \end{center}
 together with a README that documents every step. Running
-\texttt{source("code/00\_main.R")} in R from the repository root reproduces
-every table and figure in this report in about seven minutes.
+\texttt{source("code/00\_main.R")} in R \citep{rcore2026} from the repository root reproduces
+every table and figure in this report in about seven to eight minutes.
 
 \subsection{Replication of Dyhrberg's models}\label{sec:repdyh}
 
@@ -1028,7 +1036,8 @@ the event-date tests compare the pre-futures and post-ETF years with a mixture
 of two regimes. Table~\ref{tab:four} therefore splits that period at 10 March
 2020, where the slopes-only test on the full daily sample has its maximum
 (check (a) in Table~\ref{tab:supcheck}). I use it as the main split because
-it is the candidate closest to the crash and keeps the post-2020 period long.
+it is the check-(a) maximum, just before the crash, and keeps the post-2020
+period long.
 With the crash dummy that the regression includes, the maximum is 8 June 2020
 (check (c)); the lower panel reports tests at that date as the alternative,
 which gives a larger daily change in the stock beta. The crash return of 12 March has its
@@ -1061,7 +1070,8 @@ Observations & 1929 & 586 & 1002 & 617 & 385 & 117 & 201 & 123 \\
 \begin{tabular}{lrrrrrr}
 \multicolumn{7}{l}{\emph{$p$-values of Wald tests of equal slopes ($\chi^2_3$) between adjacent periods, by specification}} \\
 \toprule
- & \multicolumn{2}{c}{Futures launch} & \multicolumn{2}{c}{2020 date (pretest)} & \multicolumn{2}{c}{ETF launch} \\
+ & \multicolumn{2}{c}{Futures} & \multicolumn{2}{c}{2020 date} & \multicolumn{2}{c}{ETF} \\
+ & \multicolumn{2}{c}{launch} & \multicolumn{2}{c}{(pretest)} & \multicolumn{2}{c}{launch} \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
 Second break, crash dummy & Daily & Weekly & Daily & Weekly & Daily & Weekly \\
 \midrule
@@ -1116,12 +1126,10 @@ slightly higher with weekly data. Part of the jump in 2020 comes from the stock
 market itself, since the daily standard deviation of MSCI World rises from
 0.83\% to 1.15\% (crash day excluded) while Bitcoin's falls from 4.64\% to
 3.99\%. In the three-period split, the correlation rises at the ETF launch from
-0.308 to 0.356 at an unchanged beta, while Bitcoin's daily standard deviation
+0.308 to 0.356, while Bitcoin's daily standard deviation
 falls from 4.40\% to 2.98\% and that of MSCI World only from 1.08\% to 0.86\%
-(\texttt{table8\_period\_moments.csv}). With an unchanged beta, a fall in
-Bitcoin's own volatility raises its correlation with stocks, which is
-consistent with the correlation rising at the ETF launch while the beta did
-not.
+(\texttt{table8\_period\_moments.csv}), which is enough to raise the
+correlation at an unchanged beta.
 
 \begin{table}[!htbp]
 \centering
@@ -1212,21 +1220,21 @@ With free data from other vendors I reproduce the main findings of
 \citet{baur2018} for 2010--2017: Bitcoin returns were uncorrelated with gold,
 the dollar and stocks, its dollar coefficient was insignificant, and its
 volatility was compatible with an integrated process. After 2017 Bitcoin
-became a high-beta risk asset. Its weekly stock beta is between about 1.4 and
-1.7 from the futures launch on, its daily beta is about 1.2 from March 2020
+became a high-beta risk asset. In the main specification its weekly stock beta is
+between about 1.4 and 1.7 from the futures launch on, its daily beta is about 1.2 from March 2020
 (0.53 and insignificant before), and its volatility persistence estimates are
 below one.
 
 The timing is harder to establish. The standard daily sup-Wald test peaks in
 December 2017, while the weekly test, the post-futures sample and the checks
 that remove the mean shift or the crash day put the break in 2020
-(Section~\ref{sec:breaks}). Daily data place most of the rise in the stock
-beta in 2020 and weekly data at the futures launch. In the four-period
+(Section~\ref{sec:breaks}). The daily and weekly data disagree on whether
+most of the rise in the stock beta came in 2020 or at the futures launch. In the four-period
 regression the slopes do not change significantly at the futures launch. That
 result is fragile, because the 2020 date was chosen from the data and the
-2018--2020 segment is short. At the ETF launch the stock beta is unchanged
-(1.22 and 1.24), with a 95\% confidence interval for the change from about
-$-0.75$ to $+0.78$. Excluding the crash day, Bitcoin's correlation with stocks
+2018--2020 segment is short. At the ETF launch the stock beta shows no
+significant change (1.22 and 1.24), and the 95\% confidence interval for the
+change runs from about $-0.75$ to $+0.78$. Excluding the crash day, Bitcoin's correlation with stocks
 after the ETF launch is about the same as in 2020--2023.
 
 In the terms of \citet{baurlucey2010}, Bitcoin has gone from a hedge for stocks
@@ -1303,9 +1311,17 @@ Bouri, E., Moln\'ar, P., Azzi, G., Roubaud, D., and Hagfors, L.~I. (2017). On th
 hedge and safe haven properties of Bitcoin: Is it really more than a
 diversifier? \emph{Finance Research Letters}, 20, 192--198.
 
+\bibitem[Conlon and McGee(2020)]{conlon2020}
+Conlon, T., and McGee, R. (2020). Safe haven or risky hazard? Bitcoin during
+the Covid-19 bear market. \emph{Finance Research Letters}, 35, 101607.
+
 \bibitem[Dyhrberg(2016)]{dyhrberg2016}
 Dyhrberg, A.~H. (2016). Bitcoin, gold and the dollar -- A GARCH volatility
 analysis. \emph{Finance Research Letters}, 16, 85--92.
+
+\bibitem[Galanos(2026)]{galanos2026}
+Galanos, A. (2026). \emph{rugarch: Univariate GARCH Models}. R package version
+1.5-6.
 
 \bibitem[Glosten et~al.(1993)Glosten, Jagannathan, and Runkle]{gjr1993}
 Glosten, L.~R., Jagannathan, R., and Runkle, D.~E. (1993). On the relation
@@ -1320,6 +1336,11 @@ tests. \emph{Journal of Business \& Economic Statistics}, 15(1), 60--67.
 Hansen, B.~E. (2000). Testing for structural change in conditional models.
 \emph{Journal of Econometrics}, 97(1), 93--115.
 
+\bibitem[Iyer(2022)]{iyer2022}
+Iyer, T. (2022). Cryptic connections: Spillovers between crypto and equity
+markets. \emph{Global Financial Stability Notes}, No.~2022/001, International
+Monetary Fund.
+
 \bibitem[Nelson(1991)]{nelson1991}
 Nelson, D.~B. (1991). Conditional heteroskedasticity in asset returns: A new
 approach. \emph{Econometrica}, 59(2), 347--370.
@@ -1328,6 +1349,10 @@ approach. \emph{Econometrica}, 59(2), 347--370.
 Newey, W.~K., and West, K.~D. (1987). A simple, positive semi-definite,
 heteroskedasticity and autocorrelation consistent covariance matrix.
 \emph{Econometrica}, 55(3), 703--708.
+
+\bibitem[{R Core Team}(2026)]{rcore2026}
+R Core Team (2026). \emph{R: A Language and Environment for Statistical
+Computing}. R Foundation for Statistical Computing, Vienna, Austria.
 
 \bibitem[Zeileis(2004)]{zeileis2004}
 Zeileis, A. (2004). Econometric computing with HC and HAC covariance matrix

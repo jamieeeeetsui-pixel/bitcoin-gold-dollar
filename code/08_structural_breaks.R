@@ -43,6 +43,7 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
 suppressPackageStartupMessages(library(sandwich));
 suppressPackageStartupMessages(library(strucchange));
 suppressPackageStartupMessages(library(rugarch));
@@ -60,8 +61,6 @@ crash_day    = as.Date("2020-03-12");   # Bitcoin -47% (log), MSCI World -10%
 
 xvars  = c("msci", "gold_fut", "usdindex");
 xlab   = c("MSCI World", "Gold future", "USD index");
-
-pct_ret = function(p) 100 * diff(log(p));
 
 ##------------------------------------------------------------------------------
 ## get_returns(): percentage log returns of Bitcoin and the regressors, dated
@@ -90,7 +89,16 @@ wald = function(b, V, R){
   c(stat = W, df = nrow(R), p = pchisq(W, nrow(R), lower.tail = FALSE));
 }
 
-stars = function(p) ifelse(p < 0.01, "***", ifelse(p < 0.05, "**", ifelse(p < 0.10, "*", "")));
+##------------------------------------------------------------------------------
+## slope_diff_test(): one linear combination r_row' b of the coefficients
+## (here a slope difference between two periods), its HAC standard error and
+## the p-value of the Wald test that it is zero
+##------------------------------------------------------------------------------
+slope_diff_test = function(b, V, r_row){
+  c(diff = sum(r_row * b),
+    se   = sqrt(as.numeric(t(r_row) %*% V %*% r_row)),
+    p    = unname(wald(b, V, r_row)["p"]));
+}
 
 ##------------------------------------------------------------------------------
 ## break_reg(): three-period interaction regression with HAC covariance.
@@ -151,28 +159,28 @@ dir.create("output/figures", recursive = TRUE, showWarnings = FALSE);
 tab8  = NULL;
 tests = NULL;
 rets  = list(daily = get_returns("daily"), weekly = get_returns("weekly"));
-for (fq in names(rets)){
-  r = rets[[fq]];
+for (freq in names(rets)){
+  r = rets[[freq]];
   f = break_reg(r, breaks_main);
   se = sqrt(diag(f$V));
   for (k in 1:3){
     idx = (k - 1) * 4 + 1:4;
     p   = 2 * pnorm(-abs(f$b[idx] / se[idx]));
-    col = as.vector(rbind(paste0(sprintf("%.3f", f$b[idx]), stars(p)),
+    col = as.vector(rbind(paste0(sprintf("%.3f", f$b[idx]), stars_from_p(p)),
                           sprintf("(%.2f)", f$b[idx] / se[idx])));
     col = c(col, sprintf("%.3f", f$r2[k]), f$n[k],
             format(as.Date(f$first[k], origin = "1970-01-01")),
             format(as.Date(f$last[k], origin = "1970-01-01")));
     tab8 = cbind(tab8, col);
-    colnames(tab8)[ncol(tab8)] = paste(fq, period_lab[k], sep = "_");
+    colnames(tab8)[ncol(tab8)] = paste(freq, period_lab[k], sep = "_");
   }
-  cat(sprintf("%s break regression: Newey-West lag %d\n", fq, f$lag));
-  tests = rbind(tests, slope_tests(f, fq, "Cboe futures 2017-12-11, ETF 2024-01-11"));
+  cat(sprintf("%s break regression: Newey-West lag %d\n", freq, f$lag));
+  tests = rbind(tests, slope_tests(f, freq, "Cboe futures 2017-12-11, ETF 2024-01-11"));
   ## robustness: CME launch date, and the end of the paper's sample
   f_cme = break_reg(r, breaks_cme);
   f_pap = break_reg(r, breaks_paper);
-  tests = rbind(tests, slope_tests(f_cme, fq, "CME futures 2017-12-18, ETF 2024-01-11")[1:3, ]);
-  tests = rbind(tests, slope_tests(f_pap, fq, "paper end 2017-07-17, ETF 2024-01-11")[1:3, ]);
+  tests = rbind(tests, slope_tests(f_cme, freq, "CME futures 2017-12-18, ETF 2024-01-11")[1:3, ]);
+  tests = rbind(tests, slope_tests(f_pap, freq, "paper end 2017-07-17, ETF 2024-01-11")[1:3, ]);
 }
 rownames(tab8) = c(as.vector(rbind(c("Constant", xlab), "")), "R2 (within period)",
                    "Observations", "First return", "Last return");
@@ -230,9 +238,10 @@ for (s in names(samples)){
   ## Bai-Perron: break dates minimising the sum of squared residuals for
   ## 0 to 5 breaks, number of breaks chosen by BIC
   bp = breakpoints(btc ~ msci + gold_fut + usdindex, data = r, h = 0.15, breaks = 5);
-  m  = as.integer(names(which.min(summary(bp)$RSS["BIC", ])));
-  bp_dates = if (m == 0) "none" else
-    paste(format(r$date[breakpoints(bp, breaks = m)$breakpoints + 1]), collapse = ", ");
+  n_bp_breaks = as.integer(names(which.min(summary(bp)$RSS["BIC", ])));   # BIC choice
+  bp_dates = if (n_bp_breaks == 0) "none" else
+    paste(format(r$date[breakpoints(bp, breaks = n_bp_breaks)$breakpoints + 1]),
+          collapse = ", ");
   w_fut = wald_at(sw, breaks_main[["futures"]]);
   w_cov = wald_at(sw, march_2020);
   w_etf = wald_at(sw, breaks_main[["etf"]]);
@@ -245,9 +254,10 @@ for (s in names(samples)){
     wald_futures = round(w_fut[1], 3), p_futures = signif(w_fut[2], 3),
     wald_march2020 = round(w_cov[1], 3), p_march2020 = signif(w_cov[2], 3),
     wald_etf = round(w_etf[1], 3), p_etf = signif(w_etf[2], 3),
-    bai_perron_bic_breaks = m, bai_perron_dates = bp_dates));
-  cat(sprintf("%s: sup-Wald %.2f (p = %.4f) with new regime from %s; Bai-Perron (BIC) %d break(s): %s\n",
-              s, sw$stat, sw$p, format(sw$new_regime), m, bp_dates));
+    bai_perron_bic_breaks = n_bp_breaks, bai_perron_dates = bp_dates));
+  cat(sprintf(paste("%s: sup-Wald %.2f (p = %.4f) with new regime from %s;",
+                    "Bai-Perron (BIC) %d break(s): %s\n"),
+              s, sw$stat, sw$p, format(sw$new_regime), n_bp_breaks, bp_dates));
 }
 write.csv(tab9, "output/tables/table9_supwald.csv", row.names = FALSE);
 
@@ -398,8 +408,8 @@ four_specs = list(
   "2020-06-08, crash dummy"    = list(brk = as.Date("2020-06-08"), dummy = TRUE));
 tab8f   = NULL;
 tests_f = NULL;
-for (fq in names(rets)){
-  r = rets[[fq]];
+for (freq in names(rets)){
+  r = rets[[freq]];
   for (sp in names(four_specs)){
     brk = c(breaks_main[["futures"]], four_specs[[sp]]$brk, breaks_main[["etf"]]);
     f   = break_reg_k(r, brk, if (four_specs[[sp]]$dummy) crash_dummy(r) else NULL);
@@ -408,29 +418,27 @@ for (fq in names(rets)){
     for (k in 1:4){
       idx = (k - 1) * 4 + 1:4;
       p   = 2 * pnorm(-abs(f$b[idx] / se[idx]));
-      col = c(col, as.vector(rbind(paste0(sprintf("%.3f", f$b[idx]), stars(p)),
+      col = c(col, as.vector(rbind(paste0(sprintf("%.3f", f$b[idx]), stars_from_p(p)),
                                    sprintf("(%.2f)", f$b[idx] / se[idx]))));
     }
     col = c(col, f$n);
     tab8f = cbind(tab8f, col);
-    colnames(tab8f)[ncol(tab8f)] = paste(fq, sp, sep = ": ");
+    colnames(tab8f)[ncol(tab8f)] = paste(freq, sp, sep = ": ");
     ## Wald tests of equal slopes between adjacent periods, plus the MSCI
     ## World and gold slope differences with their HAC standard errors
     for (k in 1:3){
       R  = t(sapply(2:4, function(j) selk(f, k + 1, j) - selk(f, k, j)));
       w  = wald(f$b, f$V, R);
-      one = function(j) c(diff = sum(R[j, ] * f$b),
-                          se = sqrt(as.numeric(t(R[j, ]) %*% f$V %*% R[j, ])),
-                          p = unname(wald(f$b, f$V, R[j, ])["p"]));
-      m  = one(1);  au = one(2);
+      msci_test = slope_diff_test(f$b, f$V, R[1, ]);   # MSCI World slope
+      gold_test = slope_diff_test(f$b, f$V, R[2, ]);   # gold slope
       tests_f = rbind(tests_f, data.frame(
-        frequency = fq, spec = sp,
+        frequency = freq, spec = sp,
         comparison = paste(four_lab[k], "vs", four_lab[k + 1]),
         wald_slopes = round(w["stat"], 3), p_slopes = signif(w["p"], 3),
-        msci_diff = round(m["diff"], 3), msci_diff_se = round(m["se"], 3),
-        p_msci = signif(m["p"], 3),
-        gold_diff = round(au["diff"], 3), gold_diff_se = round(au["se"], 3),
-        p_gold = signif(au["p"], 3), row.names = NULL));
+        msci_diff = round(msci_test["diff"], 3), msci_diff_se = round(msci_test["se"], 3),
+        p_msci = signif(msci_test["p"], 3),
+        gold_diff = round(gold_test["diff"], 3), gold_diff_se = round(gold_test["se"], 3),
+        p_gold = signif(gold_test["p"], 3), row.names = NULL));
     }
   }
 }
@@ -440,22 +448,20 @@ rownames(tab8f) = c(as.vector(outer(c("", " t"), paste(rep(four_lab, each = 4),
 write.csv(tab8f, "output/tables/table8_four_periods.csv");
 ## for comparison: the same differences at the ETF launch in the
 ## three-period regression of section 1 (no 2020 break)
-for (fq in names(rets)){
-  f3 = break_reg(rets[[fq]], breaks_main);
+for (freq in names(rets)){
+  f3 = break_reg(rets[[freq]], breaks_main);
   R  = t(sapply(2:4, function(j) sel(3, j) - sel(2, j)));
   w  = wald(f3$b, f3$V, R);
-  one = function(j) c(diff = sum(R[j, ] * f3$b),
-                      se = sqrt(as.numeric(t(R[j, ]) %*% f3$V %*% R[j, ])),
-                      p = unname(wald(f3$b, f3$V, R[j, ])["p"]));
-  m = one(1);  au = one(2);
+  msci_test = slope_diff_test(f3$b, f3$V, R[1, ]);    # MSCI World slope
+  gold_test = slope_diff_test(f3$b, f3$V, R[2, ]);    # gold slope
   tests_f = rbind(tests_f, data.frame(
-    frequency = fq, spec = "three periods, no 2020 break",
+    frequency = freq, spec = "three periods, no 2020 break",
     comparison = "futures_to_etf vs post_etf",
     wald_slopes = round(w["stat"], 3), p_slopes = signif(w["p"], 3),
-    msci_diff = round(m["diff"], 3), msci_diff_se = round(m["se"], 3),
-    p_msci = signif(m["p"], 3),
-    gold_diff = round(au["diff"], 3), gold_diff_se = round(au["se"], 3),
-    p_gold = signif(au["p"], 3), row.names = NULL));
+    msci_diff = round(msci_test["diff"], 3), msci_diff_se = round(msci_test["se"], 3),
+    p_msci = signif(msci_test["p"], 3),
+    gold_diff = round(gold_test["diff"], 3), gold_diff_se = round(gold_test["se"], 3),
+    p_gold = signif(gold_test["p"], 3), row.names = NULL));
 }
 write.csv(tests_f, "output/tables/table8_four_period_tests.csv", row.names = FALSE);
 cat("\nFour-period regression (HAC t in parentheses)\n");
@@ -468,17 +474,17 @@ print(tests_f);
 ## return that contains 12 March 2020, which the regressions dummy out)
 mom = NULL;
 brk4 = c(breaks_main[["futures"]], as.Date("2020-03-10"), breaks_main[["etf"]]);
-for (pp in list(list(lab = period_lab, brk = breaks_main, scheme = "3"),
+for (scheme_def in list(list(lab = period_lab, brk = breaks_main, scheme = "3"),
                 list(lab = four_lab, brk = brk4, scheme = "4"),
                 list(lab = four_lab, brk = brk4, scheme = "4, crash return excluded"))){
-  for (fq in names(rets)){
-    r = rets[[fq]];
-    if (pp$scheme == "4, crash return excluded") r = r[crash_dummy(r) == 0, ];
-    g = 1 + rowSums(sapply(pp$brk, function(b) r$date >= b));
-    for (k in seq_along(pp$lab)){
+  for (freq in names(rets)){
+    r = rets[[freq]];
+    if (scheme_def$scheme == "4, crash return excluded") r = r[crash_dummy(r) == 0, ];
+    g = 1 + rowSums(sapply(scheme_def$brk, function(b) r$date >= b));
+    for (k in seq_along(scheme_def$lab)){
       x = r[g == k, ];
-      mom = rbind(mom, data.frame(frequency = fq, scheme = pp$scheme,
-                                  period = pp$lab[k], obs = nrow(x),
+      mom = rbind(mom, data.frame(frequency = freq, scheme = scheme_def$scheme,
+                                  period = scheme_def$lab[k], obs = nrow(x),
                                   sd_btc = round(sd(x$btc), 3), sd_msci = round(sd(x$msci), 3),
                                   corr_btc_msci = round(cor(x$btc, x$msci), 3)));
     }
@@ -523,9 +529,9 @@ fit_btc = function(r){
   list(b = b, V_opg = Vo, V_rob = Vr, ll = likelihood(fit), n = length(r) - 1);
 }
 
-## stata_form(): (alpha, gamma, beta, persistence) in the Stata
-## parameterisation with their gradient vectors in terms of the rugarch
-## coefficients (mu, ar1, omega, alpha1, beta1, gamma1)
+## stata_rows: each row maps the rugarch coefficients (mu, ar1, omega,
+## alpha1, beta1, gamma1) to one Stata-form quantity (alpha, gamma, beta,
+## omega, persistence); used as estimate = row' b and as its gradient
 stata_rows = rbind(alpha       = c(0, 0, 0, 1, 0, 1),
                    gamma       = c(0, 0, 0, 0, 0, -1),
                    beta        = c(0, 0, 0, 0, 1, 0),
@@ -593,36 +599,33 @@ print(gjr_tests);
 ##==============================================================================
 ## 4. Figure: HAC Wald statistic by candidate break date, daily returns
 ##==============================================================================
-## colours and axes as in 06_figures.R. The x-axis covers the whole sample;
-## the Wald statistic exists only inside the trimmed range.
-col_s  = c("#2a78d6", "#eb6834", "#1baf7a");
-col_tx = "#52514e";
-col_gr = "#e4e3df";
+## colours (functions.R) and axes as in 06_figures.R. The x-axis covers the
+## whole sample; the Wald statistic exists only inside the trimmed range.
 
 ## wald_panel(): main test (all 4 coefficients) and the check with only the
 ## slopes tested and the 12 March 2020 dummy, each with its 5% critical value
 wald_panel = function(sw, sw2, main){
   plot(sw$path$date, sw$path$wald, type = "n", main = main, xlab = "",
        ylab = "HAC Wald statistic", ylim = c(0, max(sw$path$wald, sw2$path$wald) * 1.12),
-       axes = FALSE, col.lab = col_tx, col.main = "#0b0b0b", font.main = 1,
+       axes = FALSE, col.lab = col_text, col.main = "#0b0b0b", font.main = 1,
        xlim = sw$sample);
-  grid(nx = NA, ny = NULL, col = col_gr, lty = 1);
-  abline(h = c(sw$cv, sw2$cv), col = col_s[1:2], lty = 2);
-  abline(v = c(breaks_main, march_2020), col = col_tx, lty = 3);
-  lines(sw2$path$date, sw2$path$wald, col = col_s[2], lwd = 1.5);
-  lines(sw$path$date, sw$path$wald, col = col_s[1], lwd = 1.5);
+  grid(nx = NA, ny = NULL, col = col_grid, lty = 1);
+  abline(h = c(sw$cv, sw2$cv), col = col_series[1:2], lty = 2);
+  abline(v = c(breaks_main, march_2020), col = col_text, lty = 3);
+  lines(sw2$path$date, sw2$path$wald, col = col_series[2], lwd = 1.5);
+  lines(sw$path$date, sw$path$wald, col = col_series[1], lwd = 1.5);
   ## year ticks inside the sample, every second year on the long panel
   step = if (diff(as.numeric(format(sw$sample, "%Y"))) > 10) "2 years" else "1 year";
   at   = seq(as.Date("2010-01-01"), as.Date("2027-01-01"), by = step);
   axis.Date(1, at = at[at >= sw$sample[1] & at <= sw$sample[2]], format = "%Y",
-            col = col_gr, col.axis = col_tx, col.ticks = col_gr);
-  axis(2, las = 1, col = col_gr, col.axis = col_tx, col.ticks = col_gr);
+            col = col_grid, col.axis = col_text, col.ticks = col_grid);
+  axis(2, las = 1, col = col_grid, col.axis = col_text, col.ticks = col_grid);
   usr = par("usr");
   text(c(breaks_main, march_2020), usr[4] * 0.97, c("Futures", "Spot ETFs", "Mar 2020"),
-       pos = 4, cex = 0.7, col = col_tx);
+       pos = 4, cex = 0.85, col = col_text);
   legend("topright", inset = c(0.01, 0.1), bg = "white", box.col = "white",
-         cex = 0.7, text.col = col_tx,
-         col = c(col_s[1:2], col_tx), lty = c(1, 1, 2), lwd = c(1.5, 1.5, 1),
+         cex = 0.85, text.col = col_text,
+         col = c(col_series[1:2], col_text), lty = c(1, 1, 2), lwd = c(1.5, 1.5, 1),
          legend = c("All 4 coefficients", "Slopes only, 12 Mar 2020 dummy",
                     "5% critical values"));
 }

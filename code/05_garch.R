@@ -25,22 +25,19 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
 suppressPackageStartupMessages(library(rugarch));
 
 panel = read.csv("data/clean/panel_daily.csv");
 panel$date = as.Date(panel$date);
 
-periods = list(
-  paper_ext  = c("2010-07-19", "2017-07-14"),
-  post_paper = c("2017-07-17", "2026-05-22"),
-  pre_etf    = c("2017-07-17", "2024-01-10"),
-  post_etf   = c("2024-01-11", "2026-05-22"));
+## periods used here (from functions.R)
+periods = sample_periods[c("paper_ext", "post_paper", "pre_etf", "post_etf")];
 
 assets = c("btc", "usdeur", "usdgbp", "ftse", "msci", "gold_fut");
-labels = c("Bitcoin", "USD/EUR", "USD/GBP", "FTSE 100", "MSCI World",
+asset_labels = c("Bitcoin", "USD/EUR", "USD/GBP", "FTSE 100", "MSCI World",
            "Gold future");
 
-pct_ret = function(p) 100 * diff(log(p));
 
 ##------------------------------------------------------------------------------
 ## get_returns(): returns of one asset in a period, plus the USD index return
@@ -107,7 +104,7 @@ fit_gjr = function(r, x = NULL){
 ##------------------------------------------------------------------------------
 format_col = function(f){
   p  = 2 * pnorm(-abs(f$t));
-  st = ifelse(p < 0.01, "***", ifelse(p < 0.05, "**", ifelse(p < 0.10, "*", "")));
+  st = stars_from_p(p);                         # significance stars
   out = as.vector(rbind(paste0(formatC(f$est, digits = 3, format = "fg", flag = "#"), st),
                         sprintf("(%.2f)", f$t)));
   names(out) = as.vector(rbind(names(f$est), ""));
@@ -125,7 +122,7 @@ gjr_table = function(p, with_usd){
     format_col(fit_gjr(d$r, if (with_usd) d$usd else NULL));
   });
   tab = do.call(cbind, cols);
-  colnames(tab) = labels;
+  colnames(tab) = asset_labels;
   rownames(tab) = names(cols[[1]]);
   tab;
 }

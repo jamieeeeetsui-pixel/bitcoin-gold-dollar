@@ -12,6 +12,7 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
 
 panel = read.csv("data/clean/panel_daily.csv");
 panel$date = as.Date(panel$date);
@@ -20,13 +21,8 @@ paper_end = as.Date("2017-07-14");          # end of the paper's extended sample
 events    = as.Date(c("2017-12-11", "2024-01-11"));
 event_lab = c("BTC futures", "Spot BTC ETFs");
 
-## colours: first three categorical slots of the dataviz reference palette,
-## grey ink for text, axes and grid
-col_s  = c("#2a78d6", "#eb6834", "#1baf7a");
-col_tx = "#52514e";
-col_gr = "#e4e3df";
-
-pct_ret = function(p) 100 * diff(log(p));
+## colours (functions.R): blue, orange and green for the series; grey for
+## text, axes and grid
 
 dir.create("output/figures", recursive = TRUE, showWarnings = FALSE);
 
@@ -36,15 +32,15 @@ dir.create("output/figures", recursive = TRUE, showWarnings = FALSE);
 panel_plot = function(x, y, main, ylim = NULL, log = ""){
   plot(x, y, type = "n", main = main, xlab = "", ylab = "", ylim = ylim,
        log = log, axes = FALSE, col.main = "#0b0b0b", font.main = 1);
-  grid(nx = NA, ny = NULL, col = col_gr, lty = 1);
-  lines(x, y, col = col_s[1], lwd = 1);
-  axis.Date(1, x, col = col_gr, col.axis = col_tx, col.ticks = col_gr);
+  grid(nx = NA, ny = NULL, col = col_grid, lty = 1);
+  lines(x, y, col = col_series[1], lwd = 1);
+  axis.Date(1, x, col = col_grid, col.axis = col_text, col.ticks = col_grid);
   if (log == "y"){
     at = 10^(-1:5);
     axis(2, at = at, labels = c("0.1", "1", "10", "100", "1k", "10k", "100k"),
-         las = 1, col = col_gr, col.axis = col_tx, col.ticks = col_gr);
+         las = 1, col = col_grid, col.axis = col_text, col.ticks = col_grid);
   } else {
-    axis(2, las = 1, col = col_gr, col.axis = col_tx, col.ticks = col_gr);
+    axis(2, las = 1, col = col_grid, col.axis = col_text, col.ticks = col_grid);
   }
 }
 
@@ -82,7 +78,7 @@ for (a in names(fig_assets)){
   panel_plot(panel$date, panel[[a]],
              if (a == "btc") "Bitcoin (log scale)" else fig_assets[a],
              log = if (a == "btc") "y" else "");
-  abline(v = c(paper_end, events), col = col_tx, lty = 3);
+  abline(v = c(paper_end, events), col = col_text, lty = 3);
 }
 dev.off();
 
@@ -105,26 +101,28 @@ write.csv(data.frame(date = roll_dates, round(roll, 4)),
 png("output/figures/fig3_rolling_corr.png", width = 2200, height = 1200, res = 220);
 par(mar = c(2.5, 4, 3, 7.5), xpd = FALSE);
 plot(roll_dates, roll[, 1], type = "n", ylim = c(-0.4, 0.7), axes = FALSE,
-     xlab = "", ylab = "Correlation with Bitcoin", col.lab = col_tx,
+     xlab = "", ylab = "Correlation with Bitcoin", col.lab = col_text,
      main = "Bitcoin's 1-year rolling correlation (daily returns, weekdays)",
      col.main = "#0b0b0b", font.main = 1);
-grid(nx = NA, ny = NULL, col = col_gr, lty = 1);
-abline(h = 0, col = col_tx, lwd = 1);
+grid(nx = NA, ny = NULL, col = col_grid, lty = 1);
+abline(h = 0, col = col_text, lwd = 1);
 rect(min(roll_dates), -0.4, paper_end, 0.7, col = "#f3f2ef", border = NA);
-abline(v = events, col = col_tx, lty = 3);
-text(events, 0.68, event_lab, pos = 4, cex = 0.7, col = col_tx);
-text(min(roll_dates), 0.68, "Baur et al. sample", pos = 4, cex = 0.7, col = col_tx);
-for (k in 1:3) lines(roll_dates, roll[, k], col = col_s[k], lwd = 2);
-axis.Date(1, at = seq(as.Date("2011-01-01"), as.Date("2027-01-01"), by = "2 years"), format = "%Y", col = col_gr, col.axis = col_tx, col.ticks = col_gr);
-axis(2, las = 1, col = col_gr, col.axis = col_tx, col.ticks = col_gr);
+abline(v = events, col = col_text, lty = 3);
+text(events, 0.68, event_lab, pos = 4, cex = 0.85, col = col_text);          # event labels
+text(min(roll_dates), 0.68, "Baur et al. sample", pos = 4, cex = 0.85, col = col_text);
+for (k in 1:3) lines(roll_dates, roll[, k], col = col_series[k], lwd = 2);
+axis.Date(1, at = seq(as.Date("2011-01-01"), as.Date("2027-01-01"), by = "2 years"),
+          format = "%Y", col = col_grid, col.axis = col_text, col.ticks = col_grid);
+axis(2, las = 1, col = col_grid, col.axis = col_text, col.ticks = col_grid);
 ## direct labels at the right end of each line (legend for >= 2 series)
 par(xpd = TRUE);
 last = roll[nrow(roll), ];
 ylab_pos = last;
 ylab_pos[order(last)] = pmax(sort(last), sort(last)[1] + c(0, 0.08, 0.16));
 text(max(roll_dates) + 60, ylab_pos, c("MSCI World", "Gold future", "USD index"),
-     col = col_tx, pos = 4, cex = 0.8);
-segments(max(roll_dates) + 10, last, max(roll_dates) + 70, ylab_pos, col = col_s, lwd = 2);
+     col = col_text, pos = 4, cex = 0.85);
+segments(max(roll_dates) + 10, last, max(roll_dates) + 70, ylab_pos,
+         col = col_series, lwd = 2);                 # leader lines to the labels
 dev.off();
 
 cat("figures written to output/figures/\n");

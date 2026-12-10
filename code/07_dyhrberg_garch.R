@@ -26,6 +26,8 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
+my_random_seed = 5200;           # seed for the random optimiser starts
 suppressPackageStartupMessages(library(rugarch));
 
 panel = read.csv("data/clean/panel_daily.csv");
@@ -34,40 +36,40 @@ d = panel[panel$date <= as.Date("2015-05-22"), ];
 
 xvars = c("fedfunds", "usdeur", "usdgbp", "ftse", "gold_fut");
 xlab  = c("Fed funds", "USD/EUR", "USD/GBP", "FTSE 100", "Gold future");
-scale = c(1, 1, 1, 1000, 1000);          # divisor used in estimation
+x_divisor = c(1, 1, 1, 1000, 1000);      # divisor used in estimation
 
 ## y_t, y_{t-1}, y_{t-2} and x_{t-1}, aligned; the first 3 days are lost
 y  = diff(log(d$btc));                   # y[k] is the return on day k+1
 n  = length(y);
-X  = sweep(as.matrix(d[, xvars]), 2, scale, "/");
-t_ = 3:n;                                # usable return positions
-Y  = y[t_];
-Y1 = y[t_ - 1];  Y2 = y[t_ - 2];
-XL = X[t_, ];                            # level on day t-1 (row t_ of d is day t-1 for y[t_])
+X  = sweep(as.matrix(d[, xvars]), 2, x_divisor, "/");
+obs_idx = 3:n;                           # usable return positions
+Y  = y[obs_idx];                         # y_t
+Y1 = y[obs_idx - 1];  Y2 = y[obs_idx - 2];   # y_{t-1}, y_{t-2}
+x_lag = X[obs_idx, ];                    # level on day t-1 (row obs_idx of d is day t-1)
 
-stars = function(t){
-  p = 2 * pnorm(-abs(t));
-  ifelse(p < 0.01, "***", ifelse(p < 0.05, "**", ifelse(p < 0.10, "*", "")));
+## fmt(): "estimate stars (t)" with 3 significant digits; stars from the
+## normal two-sided p-value of t_stat
+fmt = function(b, t_stat){
+  sprintf("%s%s (%.2f)", formatC(b, digits = 3, format = "fg", flag = "#"),
+          stars_from_p(2 * pnorm(-abs(t_stat))), t_stat);
 }
-fmt = function(b, t) sprintf("%s%s (%.2f)", formatC(b, digits = 3, format = "fg", flag = "#"),
-                             stars(t), t);
 ## published values, kept as printed (strings) and without stars
-fmt_paper = function(b, t) sprintf("%s (%.2f)", b, t);
+fmt_paper = function(b, t_stat) sprintf("%s (%.2f)", b, t_stat);
 
 ##==============================================================================
 ## 1. Table 2: GARCH(1,1) with exp(.) regressors in the variance, one-step ML
 ##==============================================================================
-Z  = cbind(1, Y1, Y2, XL);               # mean regressors
+Z  = cbind(1, Y1, Y2, x_lag);               # mean regressors
 k  = ncol(Z);
-kx = ncol(XL);
+kx = ncol(x_lag);
 
 ## per-observation Gaussian log-likelihood
-ll_obs = function(th){
-  b  = th[1:k];
-  l  = th[k + 1:(kx + 1)];
-  al = th[k + kx + 2];  be = th[k + kx + 3];
+ll_obs = function(theta_hat){
+  b  = theta_hat[1:k];
+  l  = theta_hat[k + 1:(kx + 1)];
+  al = theta_hat[k + kx + 2];  be = theta_hat[k + kx + 3];
   e  = as.vector(Y - Z %*% b);
-  w  = exp(as.vector(cbind(1, XL) %*% l));
+  w  = exp(as.vector(cbind(1, x_lag) %*% l));
   s2 = numeric(length(e));
   s2[1] = var(e);
   for (i in 2:length(e)) s2[i] = w[i] + al * e[i - 1]^2 + be * s2[i - 1];
@@ -78,7 +80,7 @@ ols = lm(Y ~ Z - 1);
 th0 = c(coef(ols), log(var(resid(ols)) * 0.1), rep(0, kx), 0.15, 0.80);
 lo  = c(rep(-Inf, k + kx + 1), 1e-6, 1e-6);
 hi  = c(rep( Inf, k + kx + 1), 1, 1);
-nll = function(th){ v = -sum(ll_obs(th)); if (is.finite(v)) v else 1e10 };
+nll = function(theta_hat){ v = -sum(ll_obs(theta_hat)); if (is.finite(v)) v else 1e10 };
 
 ## The likelihood is very flat in the variance regressors (they are highly
 ## collinear, non-stationary levels), so a single start gets stuck. Use 12
@@ -92,34 +94,36 @@ fit_from = function(start){
         control = list(maxit = 10000));
 }
 starts = list(th0);
-ps = th0;  ps[k + 1:(kx + 1)] = c(-4.205, -9.239, 12.78, -8.592, -0.625, 17.6);
-ps[k + kx + 2:3] = c(0.276, 0.724);
-starts[[2]] = ps;
-set.seed(5200);
+start_paper = th0;  start_paper[k + 1:(kx + 1)] = c(-4.205, -9.239, 12.78, -8.592, -0.625, 17.6);
+start_paper[k + kx + 2:3] = c(0.276, 0.724);
+starts[[2]] = start_paper;
+set.seed(my_random_seed);                # same seed as in 00_main.R
 for (j in 1:10){ s = th0; s[k + 1:(kx + 1)] = c(-8, rnorm(kx, 0, 2)); starts[[j + 2]] = s; }
 fits = suppressWarnings(lapply(starts, fit_from));
 lls  = -sapply(fits, `[[`, "value");
 opt  = fits[[which.max(lls)]];
-th   = opt$par;
-cat(sprintf("Table 2: log-likelihood over 12 starts, best %.2f (start %d; 1 = OLS-based, 2 = published estimates); %d starts within 1 point of it\n",
+theta_hat   = opt$par;
+cat(sprintf(paste("Table 2: log-likelihood over 12 starts, best %.2f (start %d;",
+                  "1 = OLS-based, 2 = published estimates); %d starts within",
+                  "1 point of it\n"),
             max(lls), which.max(lls), sum(lls > max(lls) - 1)));
 cat("log-likelihood by start:", sprintf("%.2f", lls), "\n");
 ## how different are the near-optimal solutions? (evidence of a flat likelihood)
 near = sapply(fits[lls > max(lls) - 1], `[[`, "par")[k + 1:(kx + 1), , drop = FALSE];
 rownames(near) = c("Var: constant", paste("Var:", xlab));
-near = sweep(near, 1, c(1, 1 / scale), "*");
+near = sweep(near, 1, c(1, 1 / x_divisor), "*");
 cat("Variance-equation estimates of the near-optimal starts:\n");
 print(signif(near, 3));
 write.csv(signif(near, 4), "output/tables/table2_flat_likelihood.csv");
-G  = numDeriv::jacobian(ll_obs, th);
+G  = numDeriv::jacobian(ll_obs, theta_hat);
 se = sqrt(diag(solve(crossprod(G))));
 
 nm2 = c("Constant", "Bitcoin return t-1", "Bitcoin return t-2", xlab,
         "Var: constant", paste("Var:", xlab), "alpha", "beta");
 ## undo the scaling of FTSE and gold (mean positions 7:8, variance 13:14)
-resc = rep(1, length(th));
+resc = rep(1, length(theta_hat));
 resc[c(3 + 4:5, k + 1 + 4:5)] = 1 / 1000;
-b2 = th * resc;  s2e = se * resc;
+coef_garchx = theta_hat * resc;  se_garchx = se * resc;
 
 paper2 = c("-0.0505", "0.0775", "-0.0131", "0.108", "0.0530", "-0.0749", "0.0000100",
            "0.000161", "-4.205", "-9.239", "12.78", "-8.592", "-0.000625", "0.0176",
@@ -127,7 +131,7 @@ paper2 = c("-0.0505", "0.0775", "-0.0131", "0.108", "0.0530", "-0.0749", "0.0000
 paper2_t = c(-1.11, 2.54, -0.49, 2.87, 2.87, -2.52, 2.97, 0.98,
              -1.86, -6.10, 10.33, -4.55, -2.91, 1.40, 16.61, 68.85);
 t2 = data.frame(row.names = nm2,
-                replication = fmt(b2, b2 / s2e),
+                replication = fmt(coef_garchx, coef_garchx / se_garchx),
                 baur_et_al  = fmt_paper(paper2, paper2_t));
 t2 = rbind(t2, "Log-likelihood" = c(sprintf("%.1f", -opt$value), ""),
                Observations     = c(length(Y), 1767));
@@ -140,9 +144,9 @@ print(t2);
 ##==============================================================================
 ## step 1: OLS mean equation (Eq. 3). Only one lag of y here, so the sample
 ## starts one day earlier than in Table 2 (1767 observations, as in the paper)
-t_ = 2:n;
-Y  = y[t_];  Y1 = y[t_ - 1];  XL = X[t_, ];
-m1 = lm(Y ~ XL + Y1);
+obs_idx = 2:n;                           # one lag only: one more observation
+Y  = y[obs_idx];  Y1 = y[obs_idx - 1];  x_lag = X[obs_idx, ];
+m1 = lm(Y ~ x_lag + Y1);
 e1 = resid(m1);
 sm = summary(m1)$coefficients;
 
@@ -151,7 +155,7 @@ sm = summary(m1)$coefficients;
 spec = ugarchspec(
   mean.model     = list(armaOrder = c(0, 0), include.mean = FALSE),
   variance.model = list(model = "eGARCH", garchOrder = c(1, 1),
-                        external.regressors = XL),
+                        external.regressors = x_lag),
   distribution.model = "norm");
 fit = ugarchfit(spec, e1, solver = "hybrid");
 b   = coef(fit);
@@ -164,9 +168,9 @@ se3 = sqrt(diag(solve(crossprod(numDeriv::jacobian(ll3, b)))));
 names(se3) = names(b);
 
 vx  = paste0("vxreg", 1:kx);
-bm  = c(sm[2:(kx + 1), 1] / scale, sm["Y1", 1], sm[1, 1]);
+bm  = c(sm[2:(kx + 1), 1] / x_divisor, sm["Y1", 1], sm[1, 1]);
 tm  = c(sm[2:(kx + 1), 3], sm["Y1", 3], sm[1, 3]);
-bv  = c(b[vx] / scale, b[c("omega", "alpha1", "gamma1", "beta1")]);
+bv  = c(b[vx] / x_divisor, b[c("omega", "alpha1", "gamma1", "beta1")]);
 tv  = c(b[vx] / se3[vx], b[c("omega", "alpha1", "gamma1", "beta1")] /
           se3[c("omega", "alpha1", "gamma1", "beta1")]);
 

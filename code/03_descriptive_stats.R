@@ -11,17 +11,13 @@
 ##==============================================================================
 
 rm(list = ls());                 # refresh memory
+source("code/functions.R");      # shared helpers: pct_ret, periods, stars, colours
 
 panel = read.csv("data/clean/panel_daily.csv");
 panel$date = as.Date(panel$date);
 
-## sub-periods
-periods = list(
-  replication = c("2010-07-19", "2015-05-22"),   # Dyhrberg (2016) sample
-  paper_ext   = c("2010-07-19", "2017-07-14"),   # Baur et al. (2018) Section 3
-  post_paper  = c("2017-07-17", "2026-05-22"),   # new data, after the paper
-  pre_etf     = c("2017-07-17", "2024-01-10"),
-  post_etf    = c("2024-01-11", "2026-05-22"));  # US spot Bitcoin ETFs trade
+## sub-periods: all five from functions.R, in the same order
+periods = sample_periods;
 
 assets = c("btc", "usdeur", "usdgbp", "usdindex", "ftse", "msci", "gold_fut");
 
@@ -61,9 +57,6 @@ get_period = function(p, weekdays_only = FALSE){
   if (weekdays_only) d = d[d$weekday == 1, ];
   d;
 }
-
-## pct_ret(): percentage log return, 100 * [log(P_t) - log(P_{t-1})]
-pct_ret = function(p) 100 * diff(log(p));
 
 dir.create("output/tables", recursive = TRUE, showWarnings = FALSE);
 

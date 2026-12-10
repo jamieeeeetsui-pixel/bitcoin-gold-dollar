@@ -1,6 +1,6 @@
 # Bitcoin, gold and the US dollar: replication and extension
 
-STAT 5200 final project.
+STAT 5200 final project. Author: Yifei Xu.
 
 The project replicates
 
@@ -25,7 +25,8 @@ replication and the extension is
 
 Requires R (tested with R 4.6.1) and the packages `jsonlite`, `rugarch`,
 `numDeriv`, `sandwich` and `strucchange`, which `00_main.R` installs if they
-are missing. A full run takes about 7 minutes, most of it in
+are missing. The exact package versions of the last run are in
+`output/sessionInfo.txt`. A full run takes about 7-8 minutes, most of it in
 `07_dyhrberg_garch.R` and `08_structural_breaks.R` (about 3-4 minutes each).
 
 ```r
@@ -33,7 +34,9 @@ setwd("path/to/bitcoin-gold-dollar")   # repository root
 source("code/00_main.R")
 ```
 
-`00_main.R` runs the scripts below in order. The raw data are included in
+`00_main.R` runs the scripts below in order; scripts 03-08 first source
+`code/functions.R`, which holds the shared helpers (percentage log returns,
+the sample periods, significance stars, plot colours). The raw data are included in
 `data/raw/`, so nothing is downloaded unless `redownload = TRUE` is set in
 `00_main.R`.
 
@@ -180,7 +183,8 @@ all coefficients by event period, Newey-West HAC standard errors (lag 9 daily,
   (p = 0.026; MSCI 1.442 to 1.511, p = 0.917); with daily data gold and stocks
   contribute about equally (gold -0.668, p = 0.048; MSCI +0.698, p = 0.071). The weekly MSCI slope rises instead at the
   futures launch (0.783 to 1.442, p = 0.419). The weekly dollar slope is 4.171
-  (t = 2.35) in Dec 2017 - Mar 2020, the only significant dollar slope.
+  (t = 2.35) in Dec 2017 - Mar 2020, the only significant dollar slope in the
+  main specification.
 - Moments by period (`table8_period_moments.csv`): weekday correlation with
   MSCI World 0.026 / 0.067 / 0.423 / 0.356 in the four periods (0.308 to 0.356
   across the ETF date with three periods); Bitcoin daily SD 4.40 to 2.98 and
